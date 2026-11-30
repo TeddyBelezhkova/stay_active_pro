@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{{ profile.full_name }} | Profile{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 text-center p-4">
+            {% if profile.avatar %}
+                <img src="{{ profile.avatar.url }}" alt="{{ profile.full_name }}" class="rounded-circle mx-auto mb-3" style="width: 110px; height: 110px; object-fit: cover;">
+            {% else %}
+                <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 110px; height: 110px; font-size: 2.5rem;">
+                    {{ profile.full_name|slice:":1"|upper }}
+                </div>
+            {% endif %}
+            <h4 class="mb-1">{{ profile.full_name }}</h4>
+            <p class="text-muted small mb-1">{{ profile.job_title|default:"Team Member" }}</p>
+            <span class="badge bg-light text-dark border mb-3">
+                {{ profile.department.name|default:"No Department Assigned" }}
+            </span>
+            <p class="small text-secondary">{{ profile.bio|default:"No bio added yet." }}</p>
+            <a href="{% url 'accounts:profile-edit' %}" class="btn btn-outline-success btn-sm mt-2">
+                <i class="bi bi-pencil-square me-1"></i>Edit Profile
+            </a>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6">
+                <div class="card border-0 shadow-sm p-3">
+                    <span class="text-muted small">Total Wellness Points</span>
+                    <h2 class="text-success mb-0">{{ total_points }}</h2>
+                </div>
+            </div>
+            <div class="col-sm-6">
+                <div class="card border-0 shadow-sm p-3">
+                    <span class="text-muted small">Active Minutes Logged</span>
+                    <h2 class="mb-0">{{ total_minutes }} min</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold">Recent Activities</div>
+            <div class="card-body">
+                {% if recent_logs %}
+                    <ul class="list-group list-group-flush">
+                        {% for log in recent_logs %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                <div>
+                                    <strong>{{ log.title }}</strong>
+                                    <span class="badge bg-secondary ms-2">{{ log.category.name }}</span>
+                                    <div class="text-muted small">{{ log.activity_date }} &middot; {{ log.duration_minutes }} min</div>
+                                </div>
+                                <span class="badge bg-success rounded-pill">+{{ log.points_earned }} pts</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted mb-0">No activities logged yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

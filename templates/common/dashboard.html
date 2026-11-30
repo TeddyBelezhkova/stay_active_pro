@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | StayActive Pro{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-0">Hello, {{ user.profile.full_name }}</h2>
+        <p class="text-muted small mb-0">Here is your corporate wellness overview</p>
+    </div>
+    <a href="{% url 'accounts:profile-detail' %}" class="btn btn-outline-dark btn-sm">View Profile</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-3">
+            <span class="text-muted small">Your Wellness Points</span>
+            <h3 class="text-success mb-0">{{ user_points }} pts</h3>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-3">
+            <span class="text-muted small">Active Minutes</span>
+            <h3 class="mb-0">{{ user_minutes }} min</h3>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-3">
+            <span class="text-muted small">Department</span>
+            <h5 class="mb-0 mt-1">{{ user.profile.department.name|default:"Unassigned" }}</h5>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold">Company Activity Feed</div>
+            <div class="card-body">
+                {% if community_feed %}
+                    {% for log in community_feed %}
+                        <div class="border-bottom pb-3 mb-3">
+                            <div class="d-flex justify-content-between">
+                                <strong>{{ log.user.profile.full_name }}</strong>
+                                <span class="badge bg-success">+{{ log.points_earned }} pts</span>
+                            </div>
+                            <div class="fw-semibold">{{ log.title }} <span class="text-muted small">({{ log.category.name }} &middot; {{ log.duration_minutes }} min)</span></div>
+                            {% if log.notes %}<p class="small text-muted mb-0 mt-1">{{ log.notes }}</p>{% endif %}
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted mb-0">No public activities yet. Log your first workout soon!</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold">Active Challenges</div>
+            <div class="card-body">
+                {% if active_challenges %}
+                    <ul class="list-group list-group-flush">
+                        {% for challenge in active_challenges %}
+                            <li class="list-group-item px-0">
+                                <div class="fw-semibold">{{ challenge.title }}</div>
+                                <small class="text-muted">Goal: {{ challenge.target_points }} pts &middot; Ends {{ challenge.end_date }}</small>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted mb-0">No active challenges right now.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

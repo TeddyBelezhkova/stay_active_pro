@@ -119,9 +119,9 @@ USE_TZ = True
 
 # Custom User Model & Auth Redirects
 AUTH_USER_MODEL = 'accounts.AppUser'
-LOGIN_URL = 'login'
-LOGIN_REDIRECT_URL = 'home'
-LOGOUT_REDIRECT_URL = 'home'
+LOGIN_URL = 'accounts:login'
+LOGIN_REDIRECT_URL = 'common:dashboard'
+LOGOUT_REDIRECT_URL = 'common:home'
 
 # Security hardening
 SESSION_COOKIE_HTTPONLY = True

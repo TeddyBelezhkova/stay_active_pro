@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}StayActive Pro | Corporate Wellness Platform{% endblock %}
+
+{% block content %}
+<div class="p-5 mb-4 bg-white rounded-3 shadow-sm border">
+    <div class="container-fluid py-3">
+        <h1 class="display-5 fw-bold">Move Together. Thrive at Work.</h1>
+        <p class="col-md-8 fs-5 text-muted">
+            Log daily workouts, join department fitness challenges, earn wellness badges, and cheer on your colleagues.
+        </p>
+        {% if user.is_authenticated %}
+            <a href="{% url 'common:dashboard' %}" class="btn btn-success btn-lg">Go to Your Dashboard</a>
+        {% else %}
+            <a href="{% url 'accounts:register' %}" class="btn btn-success btn-lg me-2">Get Started</a>
+            <a href="{% url 'accounts:login' %}" class="btn btn-outline-dark btn-lg">Sign In</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row g-4 text-center">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-4">
+            <h2 class="text-success fw-bold">{{ total_activities }}</h2>
+            <p class="text-muted mb-0">Workouts Logged</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-4">
+            <h2 class="text-primary fw-bold">{{ active_challenges }}</h2>
+            <p class="text-muted mb-0">Active Wellness Challenges</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-4">
+            <h2 class="text-dark fw-bold">{{ departments_count }}</h2>
+            <p class="text-muted mb-0">Participating Departments</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
