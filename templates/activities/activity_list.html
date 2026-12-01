@@ -1,0 +1,92 @@
+{%  extends 'base.html' %}
+{%  block title %}Activities | StayActive Pro{% endblock %}
+
+{%  block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-0">Activity Logs</h2>
+        <p class="text-muted small mb-0">Track your workouts and browse company wellness activity</p>
+    </div>
+    <a href="{% url 'activities:create' %}" class="btn btn-success">
+        <i class="bi bi-plus-lg me-1"></i>Log Activity
+    </a>
+</div>
+
+<form method="get" class="card border-0 shadow-sm p-3 mb-4">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label small text-muted mb-1">View</label>
+            {{ filter_form.scope }}
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small text-muted mb-1">Search</label>
+            {{ filter_form.q }}
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small text-muted mb-1">Category</label>
+            {{ filter_form.category }}
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small text-muted mb-1">Intensity</label>
+            {{ filter_form.intensity }}
+        </div>
+        <div class="col-md-2 d-flex gap-1">
+            <button type="submit" class="btn btn-dark w-100">Filter</button>
+            <a href="{% url 'activities:list' %}" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </div>
+</form>
+
+<div class="row g-3">
+    {% for activity in activities %}
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                    <div>
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <a href="{% url 'activities:detail' activity.pk %}" class="h5 mb-0 text-decoration-none text-dark">
+                                {{ activity.title }}
+                            </a>
+                            <span class="badge bg-secondary">{{ activity.category.name }}</span>
+                            <span class="badge bg-light text-dark border">{{ activity.get_intensity_display }}</span>
+                            {% if not activity.is_public %}
+                                <span class="badge bg-warning text-dark">Private</span>
+                            {% endif %}
+                        </div>
+                        <div class="text-muted small">
+                            By <strong>{{ activity.user.profile.full_name }}</strong> &middot;
+                            {{ activity.activity_date }} &middot;
+                            {{ activity.duration_minutes }} min
+                            {% if activity.distance_km %}&middot; {{ activity.distance_km }} km{% endif %}
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge bg-success fs-6">+{{ activity.points_earned }} pts</span>
+                        <a href="{% url 'activities:detail' activity.pk %}" class="btn btn-outline-dark btn-sm">Details</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12">
+            <div class="alert alert-light border">
+                No activities match your filter. <a href="{% url 'activities:create' %}">Log your first workout!</a>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+{% if is_paginated %}
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>
+            {% endif %}
+            <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+            {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+{% endif %}
+{%  endblock %}

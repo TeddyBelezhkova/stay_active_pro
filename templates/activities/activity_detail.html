@@ -1,0 +1,65 @@
+{%  extends 'base.html' %}
+{%  block title %}{{  activity.title }} | StayActive Pro{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <a href="{% url 'activities:list' %}" class="text-decoration-none small">&larr; Back to Activities</a>
+        <div class="card border-0 shadow-sm mt-2">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <span class="badge bg-secondary mb-2">{{ activity.category.name }}</span>
+                        <span class="badge bg-light text-dark border mb-2">{{ activity.get_intensity_display }} Intensity</span>
+                        <h2 class="mb-1">{{ activity.title }}</h2>
+                        <p class="text-muted small mb-0">
+                            Logged by <strong>{{ activity.user.profile.full_name }}</strong> on {{ activity.activity_date }}
+                        </p>
+                    </div>
+                    <span class="badge bg-success fs-5">+{{ activity.points_earned }} pts</span>
+                </div>
+
+                <div class="row g-3 my-3">
+                    <div class="col-sm-4">
+                        <div class="border rounded p-3 text-center">
+                            <div class="text-muted small">Duration</div>
+                            <div class="fw-bold fs-5">{{ activity.duration_minutes }} min</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="border rounded p-3 text-center">
+                            <div class="text-muted small">Distance</div>
+                            <div class="fw-bold fs-5">{% if activity.distance_km %}{{ activity.distance_km }} km{% else %}&mdash;{% endif %}</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="border rounded p-3 text-center">
+                            <div class="text-muted small">Visibility</div>
+                            <div class="fw-bold fs-5">{% if activity.is_public %}Public{% else %}Private{% endif %}</div>
+                        </div>
+                    </div>
+                </div>
+
+                {% if activity.notes %}
+                    <div class="mt-3">
+                        <h6 class="text-muted">Workout Notes</h6>
+                        <p class="mb-0">{{ activity.notes }}</p>
+                    </div>
+                {% endif %}
+
+                {% if can_edit %}
+                    <hr>
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'activities:edit' activity.pk %}" class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-pencil me-1"></i>Edit
+                        </a>
+                        <a href="{% url 'activities:delete' activity.pk %}" class="btn btn-outline-danger btn-sm">
+                            <i class="bi bi-trash me-1"></i>Delete
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

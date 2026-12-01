@@ -7,7 +7,12 @@
         <h2 class="mb-0">Hello, {{ user.profile.full_name }}</h2>
         <p class="text-muted small mb-0">Here is your corporate wellness overview</p>
     </div>
-    <a href="{% url 'accounts:profile-detail' %}" class="btn btn-outline-dark btn-sm">View Profile</a>
+    <div class="d-flex gap-2">
+        <a href="{% url 'activities:create' %}" class="btn btn-success btn-sm">
+            <i class="bi bi-plus-lg me-1"></i>Log Activity
+        </a>
+        <a href="{% url 'accounts:profile-detail' %}" class="btn btn-outline-dark btn-sm">View Profile</a>
+    </div>
 </div>
 
 <div class="row g-3 mb-4">
@@ -43,7 +48,10 @@
                                 <strong>{{ log.user.profile.full_name }}</strong>
                                 <span class="badge bg-success">+{{ log.points_earned }} pts</span>
                             </div>
-                            <div class="fw-semibold">{{ log.title }} <span class="text-muted small">({{ log.category.name }} &middot; {{ log.duration_minutes }} min)</span></div>
+                            <div class="fw-semibold">
+                                <a href="{% url 'activities:detail' log.pk %}" class="text-decoration-none text-dark">{{ log.title }}</a>
+                                <span class="text-muted small">({{ log.category.name }} &middot; {{ log.duration_minutes }} min)</span>
+                            </div>
                             {% if log.notes %}<p class="small text-muted mb-0 mt-1">{{ log.notes }}</p>{% endif %}
                         </div>
                     {% endfor %}
