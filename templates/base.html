@@ -42,7 +42,16 @@
                             <a class="nav-link" href="{% url 'activities:list' %}">Activities</a>
                         </li>
                         <li class="nav-item">
+                            <a class="nav-link" href="{% url 'activities:fame-board' %}">Wall of Fame</a>
+                        </li>
+                        <li class="nav-item">
                             <a class="nav-link" href="{% url 'departments:list' %}">Departments</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'gamification:challenge-list' %}">Challenges</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'gamification:badge-list' %}">Badges</a>
                         </li>
                     {% endif %}
                 </ul>

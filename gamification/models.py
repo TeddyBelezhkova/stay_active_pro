@@ -54,15 +54,26 @@ class Challenge(TimeStampedModel):
         return self.title
 
 class Badge(TimeStampedModel):
+    BADGE_TYPE_CHOICES = [
+        ("POINTS", "Points Milestone"),
+        ("SPECIAL", "Special Achievement (HR Verified)"),
+    ]
+
     name = models.CharField(
         max_length=80,
         unique=True,
         validators=[MinLengthValidator(3)],
     )
     description = models.TextField(max_length=250)
+    badge_type = models.CharField(
+        max_length=10,
+        choices=BADGE_TYPE_CHOICES,
+        default="POINTS",
+    )
     points_threshold = models.PositiveIntegerField(
-        validators=[MinValueValidator(10)],
-        help_text="Total wellness points required to unlock this badge.",
+        default=10,
+        validators=[MinValueValidator(0)],
+        help_text="Total wellness points required (for Points Milestone badges).",
     )
     icon_name = models.CharField(max_length=40, default="award")
     awarded_to = models.ManyToManyField(
@@ -72,7 +83,9 @@ class Badge(TimeStampedModel):
     )
 
     class Meta:
-        ordering = ["points_threshold", "name"]
+        ordering = ["badge_type", "points_threshold", "name"]
 
     def __str__(self):
+        if self.badge_type == "SPECIAL":
+            return f"{self.name} (Special Achievement)"
         return f"{self.name} ({self.points_threshold} pts)"

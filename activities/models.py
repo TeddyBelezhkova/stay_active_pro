@@ -44,6 +44,12 @@ class ActivityLog(TimeStampedModel):
         ("MODERATE", "Moderate"),
         ("HIGH", "High"),
     ]
+    REVIEW_STATUS_CHOICES = [
+        ("NONE", "No Badge Requested"),
+        ("PENDING", "Pending HR Review"),
+        ("APPROVED", "Approved"),
+        ("REJECTED", "Rejected"),
+    ]
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -85,13 +91,41 @@ class ActivityLog(TimeStampedModel):
         default=True,
         help_text="Show this activity in the company wellness feed.",
     )
+    evidence_image = models.ImageField(
+        upload_to="activities/evidence/%Y/%m/",
+        null=True,
+        blank=True,
+        help_text="Optional photo proof of your workout or special badge pose.",
+    )
+    is_image_public = models.BooleanField(
+        default=True,
+        help_text="Show this photo on the Wall of Fame and public activity details.",
+    )
+    requested_badge = models.ForeignKey(
+        "gamification.Badge",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        limit_choices_to={"badge_type": "SPECIAL"},
+        related_name="claim_activities",
+        help_text="Optional special achievement badge to claim with photo evidence.",
+    )
+    badge_review_status = models.CharField(
+        max_length=10,
+        choices=REVIEW_STATUS_CHOICES,
+        default="NONE",
+    )
 
     class Meta:
         ordering = ["-activity_date", "-created_at"]
 
     def save(self, *args, **kwargs):
-        if self.category_id and self.duration_minutes:
+        if self.category and self.duration_minutes:
             self.points_earned = self.duration_minutes * self.category.points_per_minute
+        if self.requested_badge and self.badge_review_status == "NONE":
+            self.badge_review_status = "PENDING"
+        elif not self.requested_badge:
+            self.badge_review_status = "NONE"
         super().save(*args, **kwargs)
 
     def __str__(self):

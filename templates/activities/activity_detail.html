@@ -1,16 +1,31 @@
-{%  extends 'base.html' %}
-{%  block title %}{{  activity.title }} | StayActive Pro{% endblock %}
+{% extends 'base.html' %}
+{% block title %}{{ activity.title }} | StayActive Pro{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-lg-8">
         <a href="{% url 'activities:list' %}" class="text-decoration-none small">&larr; Back to Activities</a>
-        <div class="card border-0 shadow-sm mt-2">
+        <div class="card border-0 shadow-sm mt-2 mb-4">
             <div class="card-body p-4">
                 <div class="d-flex justify-content-between align-items-start mb-3">
                     <div>
                         <span class="badge bg-secondary mb-2">{{ activity.category.name }}</span>
                         <span class="badge bg-light text-dark border mb-2">{{ activity.get_intensity_display }} Intensity</span>
+                        {% if activity.requested_badge %}
+                            {% if activity.badge_review_status == 'APPROVED' %}
+                                <span class="badge bg-warning text-dark mb-2">
+                                    <i class="bi bi-patch-check-fill me-1"></i>{{ activity.requested_badge.name }} (Verified)
+                                </span>
+                            {% elif activity.badge_review_status == 'PENDING' %}
+                                <span class="badge bg-info text-dark mb-2">
+                                    <i class="bi bi-hourglass-split me-1"></i>Claiming: {{ activity.requested_badge.name }} (Pending HR)
+                                </span>
+                            {% elif activity.badge_review_status == 'REJECTED' %}
+                                <span class="badge bg-danger mb-2">
+                                    Badge Claim Rejected: {{ activity.requested_badge.name }}
+                                </span>
+                            {% endif %}
+                        {% endif %}
                         <h2 class="mb-1">{{ activity.title }}</h2>
                         <p class="text-muted small mb-0">
                             Logged by <strong>{{ activity.user.profile.full_name }}</strong> on {{ activity.activity_date }}
@@ -18,6 +33,15 @@
                     </div>
                     <span class="badge bg-success fs-5">+{{ activity.points_earned }} pts</span>
                 </div>
+
+                {% if activity.evidence_image and can_view_image %}
+                    <div class="my-3 text-center bg-light rounded p-2">
+                        <img src="{{ activity.evidence_image.url }}" alt="{{ activity.title }}" class="img-fluid rounded" style="max-height: 420px; object-fit: cover;">
+                        {% if not activity.is_image_public %}
+                            <div class="text-muted small mt-1"><i class="bi bi-lock-fill me-1"></i>Private Photo (visible only to you &amp; HR)</div>
+                        {% endif %}
+                    </div>
+                {% endif %}
 
                 <div class="row g-3 my-3">
                     <div class="col-sm-4">
@@ -47,17 +71,58 @@
                     </div>
                 {% endif %}
 
-                {% if can_edit %}
-                    <hr>
-                    <div class="d-flex gap-2">
-                        <a href="{% url 'activities:edit' activity.pk %}" class="btn btn-outline-primary btn-sm">
-                            <i class="bi bi-pencil me-1"></i>Edit
-                        </a>
-                        <a href="{% url 'activities:delete' activity.pk %}" class="btn btn-outline-danger btn-sm">
-                            <i class="bi bi-trash me-1"></i>Delete
-                        </a>
+                <hr>
+                <div class="d-flex justify-content-between align-items-center">
+                    <form method="post" action="{% url 'social:toggle-kudos' activity.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn {% if user_has_kudos %}btn-success{% else %}btn-outline-success{% endif %} btn-sm">
+                            <i class="bi bi-hand-thumbs-up-fill me-1"></i>
+                            {% if user_has_kudos %}Cheered{% else %}Give Kudos{% endif %} ({{ kudos_count }})
+                        </button>
+                    </form>
+
+                    {% if can_edit %}
+                        <div class="d-flex gap-2">
+                            <a href="{% url 'activities:edit' activity.pk %}" class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-pencil me-1"></i>Edit
+                            </a>
+                            <a href="{% url 'activities:delete' activity.pk %}" class="btn btn-outline-danger btn-sm">
+                                <i class="bi bi-trash me-1"></i>Delete
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold">Comments ({{ comments|length }})</div>
+            <div class="card-body">
+                <form method="post" action="{% url 'social:add-comment' activity.pk %}" class="mb-4">
+                    {% csrf_token %}
+                    <div class="mb-2">{{ comment_form.content }}</div>
+                    <button type="submit" class="btn btn-dark btn-sm">Post Comment</button>
+                </form>
+
+                {% for comment in comments %}
+                    <div class="border-top pt-3 mt-3 d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="small">
+                                <strong>{{ comment.author.profile.full_name }}</strong>
+                                <span class="text-muted ms-1">{{ comment.created_at|timesince }} ago</span>
+                            </div>
+                            <p class="mb-0 mt-1">{{ comment.content }}</p>
+                        </div>
+                        {% if user.is_staff or comment.author == user %}
+                            <form method="post" action="{% url 'social:delete-comment' comment.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-link text-danger btn-sm p-0 text-decoration-none">Delete</button>
+                            </form>
+                        {% endif %}
                     </div>
-                {% endif %}
+                {% empty %}
+                    <p class="text-muted small mb-0">No comments yet. Be the first to cheer them on!</p>
+                {% endfor %}
             </div>
         </div>
     </div>

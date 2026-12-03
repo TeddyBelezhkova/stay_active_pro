@@ -15,3 +15,11 @@ class OwnerOrStaffRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
     def test_func(self):
         obj = self.get_object()
         return self.request.user.is_staff or obj.user == self.request.user
+
+
+class HRRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
+    """Restrict access to staff or users in the HR group"""
+
+    def test_func(self):
+        user = self.request.user
+        return user.is_staff or user.groups.filter(name='HR').exists()

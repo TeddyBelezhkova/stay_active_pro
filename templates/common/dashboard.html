@@ -70,8 +70,10 @@
                     <ul class="list-group list-group-flush">
                         {% for challenge in active_challenges %}
                             <li class="list-group-item px-0">
-                                <div class="fw-semibold">{{ challenge.title }}</div>
-                                <small class="text-muted">Goal: {{ challenge.target_points }} pts &middot; Ends {{ challenge.end_date }}</small>
+                                <a href="{% url 'gamification:challenge-detail' challenge.slug %}" class="fw-semibold text-decoration-none text-dark">
+                                    {{ challenge.title }}
+                                </a>
+                                <div><small class="text-muted">Goal: {{ challenge.target_points }} pts &middot; Ends {{ challenge.end_date }}</small></div>
                             </li>
                         {% endfor %}
                     </ul>

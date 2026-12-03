@@ -4,7 +4,7 @@ from .views import (
     ActivityDeleteView,
     ActivityDetailView,
     ActivityListView,
-    ActivityUpdateView,
+    ActivityUpdateView, FameBoardView,
 )
 
 app_name = 'activities'
@@ -15,4 +15,5 @@ urlpatterns = [
     path('<int:pk>/', ActivityDetailView.as_view(), name='detail'),
     path('<int:pk>/edit/', ActivityUpdateView.as_view(), name='edit'),
     path('<int:pk>/delete/', ActivityDeleteView.as_view(), name='delete'),
+    path('fame-board/', FameBoardView.as_view(), name='fame-board'),
 ]

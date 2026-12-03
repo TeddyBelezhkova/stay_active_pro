@@ -11,6 +11,7 @@ class ChallengeAdmin(admin.ModelAdmin):
 
 @admin.register(Badge)
 class BadgeAdmin(admin.ModelAdmin):
-    list_display = ("name", "points_threshold", "icon_name")
+    list_display = ("name", "badge_type", "points_threshold", "icon_name")
     search_fields = ("name",)
+    list_filter = ('badge_type',)
     filter_horizontal = ("awarded_to",)

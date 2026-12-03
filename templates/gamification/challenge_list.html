@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}Challenges | StayActive Pro{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-0">Wellness Challenges</h2>
+        <p class="text-muted small mb-0">Join company-wide fitness goals and track your progress</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'gamification:badge-list' %}" class="btn btn-outline-dark">
+            <i class="bi bi-award me-1"></i>My Badges
+        </a>
+        {% if is_manager %}
+            <a href="{% url 'gamification:challenge-create' %}" class="btn btn-success">
+                <i class="bi bi-plus-lg me-1"></i>New Challenge
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row g-4">
+    {% for challenge in challenges %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h5 class="card-title mb-0">{{ challenge.title }}</h5>
+                        {% if challenge.is_active %}
+                            <span class="badge bg-success">Active</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Closed</span>
+                        {% endif %}
+                    </div>
+                    <p class="text-muted small flex-grow-1">{{ challenge.description|truncatechars:120 }}</p>
+                    <div class="small text-secondary mb-3">
+                        <div><strong>Goal:</strong> {{ challenge.target_points }} pts</div>
+                        <div><strong>Window:</strong> {{ challenge.start_date }} &rarr; {{ challenge.end_date }}</div>
+                        <div><strong>Participants:</strong> {{ challenge.total_participants }}</div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'gamification:challenge-detail' challenge.slug %}" class="btn btn-outline-dark btn-sm flex-grow-1">
+                            View Standings
+                        </a>
+                        {% if challenge.pk in joined_ids %}
+                            <span class="badge bg-light text-success border d-flex align-items-center">Joined</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12">
+            <div class="alert alert-light border">No wellness challenges created yet.</div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

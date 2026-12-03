@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Badges | StayActive Pro{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-0">Wellness Badges</h2>
+        <p class="text-muted small mb-0">Unlock point milestones or submit photo evidence for special achievements (Your total: <strong>{{ user_points }} pts</strong>)</p>
+    </div>
+    <div class="d-flex gap-2">
+        {% if is_hr %}
+            <a href="{% url 'gamification:badge-review-list' %}" class="btn btn-warning btn-sm">
+                <i class="bi bi-clipboard-check me-1"></i>HR Badge Reviews
+                {% if pending_reviews_count %}
+                    <span class="badge bg-dark ms-1">{{ pending_reviews_count }}</span>
+                {% endif %}
+            </a>
+        {% endif %}
+        <a href="{% url 'gamification:challenge-list' %}" class="btn btn-outline-dark btn-sm">&larr; Back to Challenges</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    {% for badge in badges %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 border-0 shadow-sm {% if badge.pk not in earned_badge_ids %}opacity-75{% endif %}">
+                <div class="card-body text-center p-4">
+                    <div class="mb-2">
+                        {% if badge.badge_type == 'SPECIAL' %}
+                            <span class="badge bg-info text-dark">Special Achievement</span>
+                        {% else %}
+                            <span class="badge bg-light text-dark border">Points Milestone</span>
+                        {% endif %}
+                    </div>
+                    <div class="my-3">
+                        {% if badge.pk in earned_badge_ids %}
+                            <span class="badge rounded-pill bg-success p-3"><i class="bi bi-award-fill fs-3"></i></span>
+                        {% else %}
+                            <span class="badge rounded-pill bg-secondary p-3"><i class="bi bi-lock-fill fs-3"></i></span>
+                        {% endif %}
+                    </div>
+                    <h5 class="card-title">{{ badge.name }}</h5>
+                    <p class="text-muted small">{{ badge.description }}</p>
+                    <div class="mt-2">
+                        {% if badge.pk in earned_badge_ids %}
+                            <span class="badge bg-success">Unlocked!</span>
+                        {% elif badge.badge_type == 'SPECIAL' %}
+                            <a href="{% url 'activities:create' %}?badge={{ badge.pk }}" class="btn btn-outline-primary btn-sm">Submit Photo Proof</a>
+                        {% else %}
+                            <span class="badge bg-light text-dark border">Requires {{ badge.points_threshold }} pts</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12">
+            <div class="alert alert-light border">No badges configured yet. Add badges in the Admin panel!</div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

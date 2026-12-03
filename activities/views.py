@@ -5,7 +5,8 @@ from django.urls import reverse_lazy
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 from common.mixins import OwnerOrStaffRequiredMixin
 from .forms import ActivityFilterForm, ActivityLogForm
-from .models import ActivityLog
+from .models import ActivityLog, ActivityCategory
+from social.forms import ActivityCommentForm
 
 
 class ActivityListView(LoginRequiredMixin, ListView):
@@ -56,7 +57,16 @@ class ActivityDetailView(LoginRequiredMixin, DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        user = self.request.user
+        is_hr = user.is_staff or user.groups.filter(name='HR').exists()
         context['can_edit'] = self.request.user.is_staff or self.object.user == self.request.user
+        context['can_view_image'] = (
+            self.object.is_image_public or self.object.user == user or is_hr
+        )
+        context['comments'] = self.object.comments.select_related('author', 'author__profile')
+        context['comment_form'] = ActivityCommentForm()
+        context['kudos_count'] = self.object.kudos.count()
+        context['user_has_kudos'] = self.object.kudos.filter(user=user).exists()
         return context
 
 
@@ -65,6 +75,16 @@ class ActivityCreateView(LoginRequiredMixin, CreateView):
     form_class = ActivityLogForm
     template_name = 'activities/activity_form.html'
     success_url = reverse_lazy('activities:list')
+
+    def get_initial(self):
+        initial = super().get_initial()
+        badge_id = self.request.GET.get('badge')
+        if badge_id:
+            initial['requested_badge'] = badge_id
+            special_cat = ActivityCategory.objects.filter(name__iexact='Special Badge').first()
+            if special_cat:
+                initial['category'] = special_cat.pk
+            return initial
 
     def form_valid(self, form):
         form.instance.user = self.request.user
@@ -98,3 +118,18 @@ class ActivityDeleteView(OwnerOrStaffRequiredMixin, DeleteView):
     def form_valid(self, form):
         messages.info(self.request, f"Deleted activity '{self.object.title}'.")
         return super().form_valid(form)
+
+
+class FameBoardView(LoginRequiredMixin, ListView):
+    model = ActivityLog
+    template_name = 'activities/fame_board.html'
+    context_object_name = 'fame_activities'
+    paginate_by = 12
+
+    def get_queryset(self):
+        return(
+            ActivityLog.objects.select_related('user', 'user__profile', 'category', 'requested_badge')
+            .filter(is_public=True, is_image_public=True)
+            .exclude(evidence_image='')
+            .exclude(evidence_image__isnull=True)
+        )

@@ -1,4 +1,5 @@
 from django import forms
+from gamification.models import Badge
 from .models import ActivityCategory, ActivityLog
 
 
@@ -13,18 +14,41 @@ class ActivityLogForm(forms.ModelForm):
             'intensity',
             'activity_date',
             'notes',
+            'evidence_image',
             'is_public',
+            'is_image_public',
+            'requested_badge',
         )
         widgets = {
             'category': forms.Select(attrs={'class': 'form-select'}),
             'title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g. Morning Park Run'}),
             'duration_minutes': forms.NumberInput(attrs={'class': 'form-control', 'min': 5, 'max': 600, 'placeholder': 'duration in minutes: e.g. 45'}),
-            'distance_km': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.1', 'placeholder': 'distance in km (optional)'}),
+            'distance_km': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'placeholder': 'distance in km (optional)'}),
             'intensity': forms.Select(attrs={'class': 'form-select'}),
             'activity_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
             'notes': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'How did the session feel?'}),
+            'evidence_image': forms.ClearableFileInput(attrs={'class': 'form-control', 'accept': 'image/*'}),
             'is_public': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'is_image_public': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'requested_badge': forms.Select(attrs={'class': 'form-select'}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['requested_badge'].queryset = Badge.objects.filter(badge_type='SPECIAL')
+        self.fields['requested_badge'].empty_label = '– None (Standard Activity) –'
+
+    def clean(self):
+        cleaned_data = super().clean()
+        requested_badge = cleaned_data.get('requested_badge')
+        evidence_image = cleaned_data.get('evidence_image')
+        if requested_badge and not evidence_image:
+            self.add_error(
+                'evidence_image',
+                'Photo evidence is required when claiming a Special Achievement badge.'
+            )
+        return cleaned_data
+
 
 
 class ActivityFilterForm(forms.Form):
