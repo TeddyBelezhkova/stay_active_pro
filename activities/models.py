@@ -120,12 +120,20 @@ class ActivityLog(TimeStampedModel):
         ordering = ["-activity_date", "-created_at"]
 
     def save(self, *args, **kwargs):
-        if self.category and self.duration_minutes:
-            self.points_earned = self.duration_minutes * self.category.points_per_minute
         if self.requested_badge and self.badge_review_status == "NONE":
             self.badge_review_status = "PENDING"
         elif not self.requested_badge:
             self.badge_review_status = "NONE"
+
+        if (
+                self.badge_review_status == "REJECTED"
+                and self.category
+                and self.category.name.lower() == "special badge"
+        ):
+            self.points_earned = 0
+        elif self.category and self.duration_minutes:
+            self.points_earned = self.duration_minutes * self.category.points_per_minute
+
         super().save(*args, **kwargs)
 
     def __str__(self):

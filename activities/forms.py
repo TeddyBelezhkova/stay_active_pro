@@ -72,3 +72,14 @@ class ActivityFilterForm(forms.Form):
         required=False,
         widget=forms.Select(attrs={'class': 'form-select'}),
     )
+
+
+class ActivityCategoryForm(forms.ModelForm):
+    class Meta:
+        model = ActivityCategory
+        fields = ('name', 'points_per_minute', 'icon_name')
+        widgets = {
+            'name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g. Swimming, Hiking, Yoga'}),
+            'points_per_minutes': forms.NumberInput(attrs={'class': 'form-control', 'min': 1, 'max': 100}),
+            'icon_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g. activity, heart, award'}),
+        }

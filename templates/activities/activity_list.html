@@ -7,9 +7,16 @@
         <h2 class="mb-0">Activity Logs</h2>
         <p class="text-muted small mb-0">Track your workouts and browse company wellness activity</p>
     </div>
-    <a href="{% url 'activities:create' %}" class="btn btn-success">
-        <i class="bi bi-plus-lg me-1"></i>Log Activity
-    </a>
+    <div class="d-flex gap-2">
+        {% if is_hr %}
+            <a href="{% url 'activities:category-list' %}" class="btn btn-outline-dark">
+                <i class="bi bi-tags me-1"></i>Manage Categories
+            </a>
+        {% endif %}
+        <a href="{% url 'activities:create' %}" class="btn btn-success">
+            <i class="bi bi-plus-lg me-1"></i>Log Activity
+        </a>
+    </div>
 </div>
 
 <form method="get" class="card border-0 shadow-sm p-3 mb-4">
@@ -51,6 +58,21 @@
                             <span class="badge bg-light text-dark border">{{ activity.get_intensity_display }}</span>
                             {% if not activity.is_public %}
                                 <span class="badge bg-warning text-dark">Private</span>
+                            {% endif %}
+                            {% if activity.requested_badge %}
+                                {% if activity.badge_review_status == 'PENDING' %}
+                                    <span class="badge bg-info text-dark">
+                                        <i class="bi bi-hourglass-split me-1"></i>{{ activity.requested_badge.name }}: Waiting Approval
+                                    </span>
+                                {% elif activity.badge_review_status == 'APPROVED' %}
+                                    <span class="badge bg-success">
+                                        <i class="bi bi-patch-check-fill me-1"></i>{{ activity.requested_badge.name }}: Approved
+                                    </span>
+                                {% elif activity.badge_review_status == 'REJECTED' %}
+                                    <span class="badge bg-danger">
+                                        <i class="bi bi-x-circle-fill me-1"></i>{{ activity.requested_badge.name }}: Declined
+                                    </span>
+                                {% endif %}
                             {% endif %}
                         </div>
                         <div class="text-muted small">

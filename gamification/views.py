@@ -7,7 +7,7 @@ from django.views import View
 from django.views.generic import CreateView, DetailView, ListView, UpdateView
 from activities.models import ActivityLog
 from common.mixins import ManagerRequiredMixin, HRRequiredMixin
-from .forms import ChallengeForm
+from .forms import ChallengeForm, BadgeForm
 from .models import Badge, Challenge
 
 
@@ -26,8 +26,10 @@ class ChallengeListView(LoginRequiredMixin, ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         user = self.request.user
-        context['is_manager'] = user.is_staff or user.groups.filter(name='Managers').exists()
         context['joined_ids'] = set(user.joined_challenges.values_list('id', flat=True))
+        context['is_manager'] = (
+            user.is_staff or user.groups.filter(name__in=['Managers', 'HR']).exists()
+        )
         return context
 
 
@@ -43,28 +45,36 @@ class ChallengeDetailView(LoginRequiredMixin, DetailView):
 
         #calculate points earned by each participant during the challenge window
         leaderboard = []
+        team_total = 0
         for participant in challenge.participants.select_related('profile'):
-            pts = (
-                ActivityLog.objects.filter(
-                    user=participant,
-                    activity_date__range=(challenge.start_date, challenge.end_date),
-                ).aggregate(total=Sum('points_earned'))['total'] or 0
+            logs = ActivityLog.objects.filter(
+                user=participant,
+                activity_date__range=(challenge.start_date, challenge.end_date),
             )
-            pct = min(100, int((pts / challenge.target_points) * 100)) if challenge.target_points else 0
+            if challenge.category_id:
+                logs = logs.filter(category_id=challenge.category_id)
+            pts = logs.aggregate(total=Sum('points_earned'))['total'] or 0
+            team_total += pts
             leaderboard.append({
                 'user': participant,
                 'points': pts,
-                'percent': pct,
-                'completed': pts >= challenge.target_points,
             })
+        for item in leaderboard:
+            item['share_percent'] = int((item['points'] / team_total) * 100) if team_total > 0 else 0
 
         leaderboard.sort(key=lambda item: (-item['points'], item['user'].profile.full_name))
 
         context['leaderboard'] = leaderboard
+        context['team_total'] = team_total
+        context['team_percent'] = (
+            min(100, int((team_total / challenge.target_points) * 100))
+            if challenge.target_points else 0
+        )
+        context['goal_reached'] = team_total >= challenge.target_points
         context['is_joined'] = challenge.participants.filter(pk=user.pk).exists()
         context['can_manage'] = (
             user.is_staff
-            or user.groups.filter(name='Managers').exists()
+            or user.groups.filter(name__in=['Managers', 'HR']).exists()
             or challenge.created_by == user
         )
         return context
@@ -106,6 +116,22 @@ class ChallengeToggleJoinView(LoginRequiredMixin, View):
             challenge.participants.remove(request.user)
             messages.info(request, f"You left '{challenge.title}'.")
         else:
+            conflict_qs = request.user.joined_challenges.filter(is_active=True).exclude(pk=challenge.pk)
+            if challenge.category_id:
+                conflict_qs = conflict_qs.filter(category_id=challenge.category_id)
+            else:
+                conflict_qs = conflict_qs.filter(category__isnull=True)
+
+            existing = conflict_qs.first()
+            if existing:
+                cat_label = challenge.category.name if challenge.category else "All Activities"
+                messages.warning(
+                    request,
+                    f"You are already participating in an active {cat_label} challenge ('{existing.title}'). "
+                    f"Leave it first so your workout points aren't counted twice.",
+                )
+                return redirect('gamification:challenge-detail', slug=slug)
+
             challenge.participants.add(request.user)
             messages.success(request, f"You joined '{challenge.title}'! Now, go earn those points!")
 
@@ -137,10 +163,20 @@ class BadgeListView(LoginRequiredMixin, ListView):
         context['earned_badge_ids'] = set(user.badges.values_list('id', flat=True))
         context['is_hr'] = is_hr
         if is_hr:
-            context['pending_review_count'] = ActivityLog.objects.filter(
+            context['pending_reviews_count'] = ActivityLog.objects.filter(
                 requested_badge__isnull=False,
                 badge_review_status='PENDING',
             ).count()
+        user_claims = ActivityLog.objects.filter(
+            user=user,
+            requested_badge__isnull=False,
+        )
+        context['pending_badge_ids'] = set(
+            user_claims.filter(badge_review_status='PENDING').values_list('requested_badge_id', flat=True)
+        )
+        context['rejected_badge_ids'] = set(
+            user_claims.filter(badge_review_status='REJECTED').values_list('requested_badge_id', flat=True)
+        )
         return context
 
 
@@ -179,9 +215,35 @@ class BadgeReviewActionView(HRRequiredMixin, View):
             )
         elif decision == 'reject':
             activity.badge_review_status = 'REJECTED'
-            activity.save(update_fields=['badge_review_status'])
+            update_fields = ['badge_review_status']
+            if activity.category and activity.category.name.lower() == 'special badge':
+                activity.points_earned = 0
+                update_fields.append('points_earned')
+            activity.save(update_fields=update_fields)
             messages.info(
                 request,
                 f"Rejected '{badge.name}' claim from {activity.user.profile.full_name}.",
             )
         return redirect('gamification:badge-review-list')
+
+
+class BadgeCreateView(HRRequiredMixin, CreateView):
+    model = Badge
+    form_class = BadgeForm
+    template_name = 'gamification/badge_form.html'
+    success_url = reverse_lazy('gamification:badge-list')
+
+    def form_valid(self, form):
+        messages.success(self.request, f"Badge '{form.instance.name}' created!")
+        return super().form_valid(form)
+
+
+class BadgeUpdateView(HRRequiredMixin, UpdateView):
+    model = Badge
+    form_class = BadgeForm
+    template_name = 'gamification/badge_form.html'
+    success_url = reverse_lazy('gamification:badge-list')
+
+    def form_valid(self, form):
+        messages.success(self.request, f"Badge '{form.instance.name}' updated.")
+        return super().form_valid(form)

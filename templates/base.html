@@ -53,6 +53,12 @@
                         <li class="nav-item">
                             <a class="nav-link" href="{% url 'gamification:badge-list' %}">Badges</a>
                         </li>
+                        {% if is_hr %}
+                            <li class="nav-item">
+                                <a class="nav-link text-info" href="{% url 'accounts:hr-profile-list' %}">Profiles</a>
+                            </li>
+                        {%  endif %}
+
                     {% endif %}
                 </ul>
 

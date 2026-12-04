@@ -4,7 +4,7 @@ from .views import (
     ActivityDeleteView,
     ActivityDetailView,
     ActivityListView,
-    ActivityUpdateView, FameBoardView,
+    ActivityUpdateView, FameBoardView, ActivityCategoryListView, ActivityCategoryCreateView, ActivityCategoryUpdateView,
 )
 
 app_name = 'activities'
@@ -16,4 +16,7 @@ urlpatterns = [
     path('<int:pk>/edit/', ActivityUpdateView.as_view(), name='edit'),
     path('<int:pk>/delete/', ActivityDeleteView.as_view(), name='delete'),
     path('fame-board/', FameBoardView.as_view(), name='fame-board'),
+    path('categories/', ActivityCategoryListView.as_view(), name='category-list'),
+    path('categories/create/', ActivityCategoryCreateView.as_view(), name='category-create'),
+    path('categories/<slug:slug>/edit/', ActivityCategoryUpdateView.as_view(), name='category-edit'),
 ]

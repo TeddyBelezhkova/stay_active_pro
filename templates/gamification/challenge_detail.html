@@ -5,12 +5,17 @@
 <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3 mb-4">
     <div>
         <a href="{% url 'gamification:challenge-list' %}" class="text-decoration-none small">&larr; All Challenges</a>
-        <div class="d-flex align-items-center gap-2 mt-1">
+        <div class="d-flex flex-wrap align-items-center gap-2 mt-1">
             <h2 class="mb-0">{{ challenge.title }}</h2>
             {% if challenge.is_active %}
                 <span class="badge bg-success">Active</span>
             {% else %}
                 <span class="badge bg-secondary">Closed</span>
+            {% endif %}
+            {% if challenge.category %}
+                <span class="badge bg-secondary">{{ challenge.category.name }}</span>
+            {% else %}
+                <span class="badge bg-light text-dark border">All Activities</span>
             {% endif %}
         </div>
         <p class="text-muted mt-1 mb-0">{{ challenge.description }}</p>
@@ -56,29 +61,55 @@
     </div>
 </div>
 
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h5 class="mb-0">Joint Team Progress</h5>
+            {% if goal_reached %}
+                <span class="badge bg-success fs-6">
+                    <i class="bi bi-trophy-fill me-1"></i>Goal Reached! All Participants Win!
+                </span>
+            {% else %}
+                <span class="fw-bold text-success">{{ team_total }} / {{ challenge.target_points }} pts ({{ team_percent }}%)</span>
+            {% endif %}
+        </div>
+        <div class="progress" style="height: 16px;">
+            <div class="progress-bar {% if goal_reached %}bg-success{% else %}bg-primary{% endif %}"
+                 role="progressbar"
+                 style="width: {{ team_percent }}%;">
+                {{ team_percent }}%
+            </div>
+        </div>
+        <p class="text-muted small mt-2 mb-0">
+            {% if challenge.category %}
+                Every participant's <strong>{{ challenge.category.name }}</strong> points earned between {{ challenge.start_date }} and {{ challenge.end_date }} combine toward the shared team goal.
+            {% else %}
+                Every participant's points across <strong>all activity categories</strong> earned between {{ challenge.start_date }} and {{ challenge.end_date }} combine toward the shared team goal.
+            {% endif %}
+        </p>
+    </div>
+</div>
+
 <div class="card border-0 shadow-sm">
-    <div class="card-header bg-white fw-semibold">Participant Progress</div>
+    <div class="card-header bg-white fw-semibold">Team Contributors</div>
     <div class="card-body">
-        {% if leaderboard %}
-            {% for row in leaderboard %}
-                <div class="mb-3 pb-3 {% if not forloop.last %}border-bottom{% endif %}">
-                    <div class="d-flex justify-content-between align-items-center mb-1">
-                        <div>
-                            <strong>#{{ forloop.counter }} {{ row.user.profile.full_name }}</strong>
-                            {% if row.completed %}
-                                <span class="badge bg-warning text-dark ms-1">Completed!</span>
-                            {% endif %}
-                        </div>
-                        <span class="small fw-semibold">{{ row.points }} / {{ challenge.target_points }} pts ({{ row.percent }}%)</span>
-                    </div>
-                    <div class="progress" style="height: 10px;">
-                        <div class="progress-bar bg-success" role="progressbar" style="width: {{ row.percent }}%;"></div>
-                    </div>
+        {% for entry in leaderboard %}
+            <div class="d-flex justify-content-between align-items-center {% if not forloop.last %}border-bottom pb-2 mb-2{% endif %}">
+                <div>
+                    <span class="fw-semibold">#{{ forloop.counter }} {{ entry.user.profile.full_name }}</span>
+                    {% if goal_reached %}
+                        <span class="badge bg-warning text-dark ms-2">
+                            <i class="bi bi-award-fill me-1"></i>Challenge Completed
+                        </span>
+                    {% endif %}
                 </div>
-            {% endfor %}
-        {% else %}
-            <p class="text-muted mb-0">No participants yet. Click <strong>Join Challenge</strong> to be the first!</p>
-        {% endif %}
+                <span class="text-muted small">
+                    <strong>{{ entry.points }} pts</strong> ({{ entry.share_percent }}% of team total)
+                </span>
+            </div>
+        {% empty %}
+            <p class="text-muted mb-0">No participants yet. Click <strong>Join Challenge</strong> to start contributing!</p>
+        {% endfor %}
     </div>
 </div>
 {% endblock %}

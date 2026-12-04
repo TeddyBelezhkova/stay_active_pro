@@ -4,7 +4,7 @@ from .views import (
     ProfileUpdateView,
     RegisterView,
     UserLoginView,
-    UserLogoutView,
+    UserLogoutView, HRProfileListView, HRManageBadgeView,
 )
 
 app_name = 'accounts'
@@ -15,4 +15,6 @@ urlpatterns = [
     path('logout/', UserLogoutView.as_view(), name='logout'),
     path('profile/', ProfileDetailView.as_view(), name='profile-detail'),
     path('profile/edit/', ProfileUpdateView.as_view(), name='profile-edit'),
+    path('directory/', HRProfileListView.as_view(), name='hr-profile-list'),
+    path('directory/<int:user_pk>/badges/',HRManageBadgeView.as_view(), name='hr-manage-badge'),
 ]

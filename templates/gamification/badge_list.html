@@ -9,6 +9,9 @@
     </div>
     <div class="d-flex gap-2">
         {% if is_hr %}
+            <a href="{% url 'gamification:badge-create' %}" class="btn btn-success btn-sm">
+                <i class="bi bi-plus-lg me-1"></i>Create Badge
+            </a>
             <a href="{% url 'gamification:badge-review-list' %}" class="btn btn-warning btn-sm">
                 <i class="bi bi-clipboard-check me-1"></i>HR Badge Reviews
                 {% if pending_reviews_count %}
@@ -24,7 +27,7 @@
     {% for badge in badges %}
         <div class="col-md-6 col-lg-4">
             <div class="card h-100 border-0 shadow-sm {% if badge.pk not in earned_badge_ids %}opacity-75{% endif %}">
-                <div class="card-body text-center p-4">
+                <div class="card-body text-center p-4 d-flex flex-column">
                     <div class="mb-2">
                         {% if badge.badge_type == 'SPECIAL' %}
                             <span class="badge bg-info text-dark">Special Achievement</span>
@@ -41,11 +44,26 @@
                     </div>
                     <h5 class="card-title">{{ badge.name }}</h5>
                     <p class="text-muted small">{{ badge.description }}</p>
-                    <div class="mt-2">
+                    <div class="mt-auto pt-2">
                         {% if badge.pk in earned_badge_ids %}
-                            <span class="badge bg-success">Unlocked!</span>
+                            <span class="badge bg-success">
+                                <i class="bi bi-patch-check-fill me-1"></i>Approved &amp; Unlocked!
+                            </span>
+                        {% elif badge.pk in pending_badge_ids %}
+                            <span class="badge bg-info text-dark">
+                                <i class="bi bi-hourglass-split me-1"></i>Waiting Approval
+                            </span>
                         {% elif badge.badge_type == 'SPECIAL' %}
-                            <a href="{% url 'activities:create' %}?badge={{ badge.pk }}" class="btn btn-outline-primary btn-sm">Submit Photo Proof</a>
+                            {% if badge.pk in rejected_badge_ids %}
+                                <div class="mb-2">
+                                    <span class="badge bg-danger">
+                                        <i class="bi bi-x-circle-fill me-1"></i>Declined
+                                    </span>
+                                </div>
+                            {% endif %}
+                            <a href="{% url 'activities:create' %}?badge={{ badge.pk }}" class="btn btn-outline-primary btn-sm">
+                                Submit Photo Proof
+                            </a>
                         {% else %}
                             <span class="badge bg-light text-dark border">Requires {{ badge.points_threshold }} pts</span>
                         {% endif %}
@@ -55,7 +73,7 @@
         </div>
     {% empty %}
         <div class="col-12">
-            <div class="alert alert-light border">No badges configured yet. Add badges in the Admin panel!</div>
+            <div class="alert alert-light border">No badges configured yet.</div>
         </div>
     {% endfor %}
 </div>

@@ -3,8 +3,8 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import Q
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
-from common.mixins import OwnerOrStaffRequiredMixin
-from .forms import ActivityFilterForm, ActivityLogForm
+from common.mixins import HRRequiredMixin, OwnerOrStaffRequiredMixin
+from .forms import ActivityCategoryForm, ActivityFilterForm, ActivityLogForm
 from .models import ActivityLog, ActivityCategory
 from social.forms import ActivityCommentForm
 
@@ -18,7 +18,9 @@ class ActivityListView(LoginRequiredMixin, ListView):
     def get_queryset(self):
         scope = self.request.GET.get('scope', 'mine')
         if scope == 'company':
-            qs = ActivityLog.objects.filter(is_public=True)
+            qs = ActivityLog.objects.filter(is_public=True).filter(
+                Q(requested_badge__isnull=True) | Q(badge_review_status="APPROVED")
+            )
         else:
             qs = ActivityLog.objects.filter(user=self.request.user)
 
@@ -40,8 +42,10 @@ class ActivityListView(LoginRequiredMixin, ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        user = self.request.user
         context['filter_form'] = ActivityFilterForm(self.request.GET or {'scope': 'mine'})
         context['current_scope'] = self.request.GET.get('scope', 'mine')
+        context['is_hr'] = user.is_staff or user.groups.filter(name='HR').exists()
         return context
 
 
@@ -51,8 +55,17 @@ class ActivityDetailView(LoginRequiredMixin, DetailView):
     context_object_name = 'activity'
 
     def get_queryset(self):
-        return ActivityLog.objects.select_related('user', 'user__profile', 'category').filter(
-            Q(is_public=True) | Q(user=self.request.user)
+        user = self.request.user
+        is_hr = user.is_staff or user.groups.filter(name='HR').exists()
+        base_qs = ActivityLog.objects.select_related('user', 'user__profile', 'category')
+        if is_hr:
+            return base_qs
+        return base_qs.filter(
+            Q(user=user)
+            | (
+                Q(is_public=True)
+                & (Q(requested_badge__isnull=True) | Q(badge_review_status='APPROVED'))
+            )
         )
 
     def get_context_data(self, **kwargs):
@@ -84,7 +97,7 @@ class ActivityCreateView(LoginRequiredMixin, CreateView):
             special_cat = ActivityCategory.objects.filter(name__iexact='Special Badge').first()
             if special_cat:
                 initial['category'] = special_cat.pk
-            return initial
+        return initial
 
     def form_valid(self, form):
         form.instance.user = self.request.user
@@ -130,6 +143,37 @@ class FameBoardView(LoginRequiredMixin, ListView):
         return(
             ActivityLog.objects.select_related('user', 'user__profile', 'category', 'requested_badge')
             .filter(is_public=True, is_image_public=True)
+            .filter(Q(requested_badge__isnull=True) | Q(badge_review_status='APPROVED'))
             .exclude(evidence_image='')
             .exclude(evidence_image__isnull=True)
         )
+
+
+class ActivityCategoryListView(HRRequiredMixin, ListView):
+    model = ActivityLog
+    template_name = 'activities/category_list.html'
+    context_object_name = 'categories'
+
+
+class ActivityCategoryCreateView(HRRequiredMixin, CreateView):
+    model = ActivityCategory
+    form_class = ActivityCategoryForm
+    template_name = 'activities/category_form.html'
+    success_url = reverse_lazy('activities:category-list')
+
+    def form_valid(self, form):
+        messages.success(self.request, f"Category '{form.instance.name}' created!")
+        return super().form_valid(form)
+
+
+class ActivityCategoryUpdateView(HRRequiredMixin, UpdateView):
+    model = ActivityCategory
+    form_class = ActivityCategoryForm
+    template_name = 'activities/category_form.html'
+    success_url = reverse_lazy('activities:category-list')
+
+    def form_valid(self, form):
+        messages.success(self.request, f"Category '{form.instance.name}' updated.")
+        return super().form_valid(form)
+
+

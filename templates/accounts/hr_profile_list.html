@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% block title %}Employee Profiles &amp; Badges | StayActive Pro{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-0">Employee Profiles &amp; Badges</h2>
+        <p class="text-muted small mb-0">HR Directory &mdash; review employee wellness stats and manually assign or revoke badges</p>
+    </div>
+    <a href="{% url 'gamification:badge-review-list' %}" class="btn btn-warning btn-sm">
+        <i class="bi bi-clipboard-check me-1"></i>Pending Photo Claims
+    </a>
+</div>
+
+<form method="get" class="card border-0 shadow-sm p-3 mb-4">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label small text-muted mb-1">Search Employee</label>
+            <input type="text" name="q" value="{{ current_q }}" class="form-control" placeholder="Name, email, or job title...">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small text-muted mb-1">Department</label>
+            <select name="department" class="form-select">
+                <option value="">All Departments</option>
+                {% for dept in departments %}
+                    <option value="{{ dept.pk }}" {% if current_department == dept.pk|stringformat:"s" %}selected{% endif %}>
+                        {{ dept.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small text-muted mb-1">Has Badge</label>
+            <select name="badge" class="form-select">
+                <option value="">All Badges</option>
+                {% for badge in all_badges %}
+                    <option value="{{ badge.pk }}" {% if current_badge == badge.pk|stringformat:"s" %}selected{% endif %}>
+                        {{ badge.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-1">
+            <button type="submit" class="btn btn-dark w-100">Filter</button>
+            <a href="{% url 'accounts:hr-profile-list' %}" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </div>
+</form>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Employee</th>
+                    <th>Department</th>
+                    <th>Points</th>
+                    <th>Current Badges (Click &times; to Revoke)</th>
+                    <th style="min-width: 260px;">Assign Badge</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for prof in profiles %}
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">{{ prof.full_name }}</div>
+                            <div class="text-muted small">{{ prof.user.email }}{% if prof.job_title %} &middot; {{ prof.job_title }}{% endif %}</div>
+                        </td>
+                        <td>
+                            <span class="badge bg-light text-dark border">
+                                {{ prof.department.name|default:"Unassigned" }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="fw-bold text-success">{{ prof.total_points|default:0 }} pts</span>
+                        </td>
+                        <td>
+                            <div class="d-flex flex-wrap gap-1">
+                                {% for badge in prof.user.badges.all %}
+                                    <form method="post" action="{% url 'accounts:hr-manage-badge' prof.user.pk %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="badge_id" value="{{ badge.pk }}">
+                                        <input type="hidden" name="action" value="revoke">
+                                        <button type="submit" class="badge bg-success border-0" title="Click to revoke {{ badge.name }}">
+                                            {{ badge.name }} &times;
+                                        </button>
+                                    </form>
+                                {% empty %}
+                                    <span class="text-muted small">None</span>
+                                {% endfor %}
+                            </div>
+                        </td>
+                        <td>
+                            <form method="post" action="{% url 'accounts:hr-manage-badge' prof.user.pk %}" class="d-flex gap-2">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="assign">
+                                <select name="badge_id" class="form-select form-select-sm" required>
+                                    <option value="">Select badge...</option>
+                                    {% for badge in all_badges %}
+                                        <option value="{{ badge.pk }}">{{ badge.name }}</option>
+                                    {% endfor %}
+                                </select>
+                                <button type="submit" class="btn btn-outline-success btn-sm">Assign</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

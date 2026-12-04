@@ -5,7 +5,7 @@ from .views import (
     ChallengeDetailView,
     ChallengeListView,
     ChallengeToggleJoinView,
-    ChallengeUpdateView, BadgeReviewListView, BadgeReviewActionView,
+    ChallengeUpdateView, BadgeReviewListView, BadgeReviewActionView, BadgeCreateView, BadgeUpdateView,
 )
 
 app_name = 'gamification'
@@ -19,4 +19,8 @@ urlpatterns = [
     path('badges/', BadgeListView.as_view(), name='badge-list'),
     path('badges/reviews/', BadgeReviewListView.as_view(), name='badge-review-list'),
     path('badges/reviews/<int:pk>/decide/', BadgeReviewActionView.as_view(), name='badge-review-decide'),
+    path('badges/create/', BadgeCreateView.as_view(), name='badge-create'),
+    path('badges/<int:pk>/edit/', BadgeUpdateView.as_view(), name='badge-edit'),
+
+
 ]

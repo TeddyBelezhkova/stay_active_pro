@@ -6,7 +6,10 @@ class ManagerRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
 
     def test_func(self):
         user = self.request.user
-        return user.is_staff or user.groups.filter(name='Managers').exists()
+        return (
+                user.is_staff
+                or user.groups.filter(name__in=['Managers', 'HR']).exists()
+        )
 
 
 class OwnerOrStaffRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):

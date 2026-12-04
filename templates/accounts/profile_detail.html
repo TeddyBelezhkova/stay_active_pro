@@ -40,6 +40,37 @@
             </div>
         </div>
 
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white fw-semibold">Achievements &amp; Completed Team Challenges</div>
+            <div class="card-body">
+                <h6 class="text-muted small text-uppercase mb-2">Completed Joint Challenges</h6>
+                {% if completed_challenges %}
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        {% for challenge in completed_challenges %}
+                            <a href="{% url 'gamification:challenge-detail' challenge.slug %}" class="badge bg-warning text-dark text-decoration-none p-2">
+                                <i class="bi bi-trophy-fill me-1"></i>{{ challenge.title }} ({{ challenge.target_points }} pts Team Goal)
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted small mb-3">No completed joint challenges yet. <a href="{% url 'gamification:challenge-list' %}">Join an active challenge!</a></p>
+                {% endif %}
+
+                <h6 class="text-muted small text-uppercase mb-2">Earned Badges</h6>
+                {% if earned_badges %}
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for badge in earned_badges %}
+                            <span class="badge bg-success p-2">
+                                <i class="bi bi-award-fill me-1"></i>{{ badge.name }}
+                            </span>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted small mb-0">No badges unlocked yet.</p>
+                {% endif %}
+            </div>
+        </div>
+
         <div class="card border-0 shadow-sm">
             <div class="card-header bg-white fw-semibold">Recent Activities</div>
             <div class="card-body">
@@ -50,6 +81,21 @@
                                 <div>
                                     <strong>{{ log.title }}</strong>
                                     <span class="badge bg-secondary ms-2">{{ log.category.name }}</span>
+                                    {% if log.requested_badge %}
+                                        {% if log.badge_review_status == 'PENDING' %}
+                                            <span class="badge bg-info text-dark ms-1">
+                                                <i class="bi bi-hourglass-split me-1"></i>{{ log.requested_badge.name }}: Waiting Approval
+                                            </span>
+                                        {% elif log.badge_review_status == 'APPROVED' %}
+                                            <span class="badge bg-success ms-1">
+                                                <i class="bi bi-patch-check-fill me-1"></i>{{ log.requested_badge.name }}: Approved
+                                            </span>
+                                        {% elif log.badge_review_status == 'REJECTED' %}
+                                            <span class="badge bg-danger ms-1">
+                                                <i class="bi bi-x-circle-fill me-1"></i>{{ log.requested_badge.name }}: Declined
+                                            </span>
+                                        {% endif %}
+                                    {% endif %}
                                     <div class="text-muted small">{{ log.activity_date }} &middot; {{ log.duration_minutes }} min</div>
                                 </div>
                                 <span class="badge bg-success rounded-pill">+{{ log.points_earned }} pts</span>

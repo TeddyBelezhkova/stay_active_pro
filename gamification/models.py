@@ -4,6 +4,8 @@ from django.core.validators import MinLengthValidator, MinValueValidator
 from django.db import models
 from django.utils.text import slugify
 from common.models import TimeStampedModel
+from django.db.models import Sum
+
 
 
 class Challenge(TimeStampedModel):
@@ -12,8 +14,16 @@ class Challenge(TimeStampedModel):
         unique=True,
         validators=[MinLengthValidator(4)],
     )
-    slug=models.SlugField(max_length=120, unique=True, blank=True)
+    slug = models.SlugField(max_length=120, unique=True, blank=True)
     description = models.TextField(max_length=1000)
+    category = models.ForeignKey(
+        'activities.ActivityCategory',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='challenges',
+        help_text="Select a specific activity category, or leave blank to count all categories.",
+    )
     target_points = models.PositiveIntegerField(
         validators=[MinValueValidator(50)],
         help_text="Total wellness points required to complete this challenge.",
@@ -49,6 +59,28 @@ class Challenge(TimeStampedModel):
     @property
     def participant_count(self):
         return self.participants.count()
+
+    @property
+    def team_points(self):
+        from activities.models import ActivityLog
+        participant_ids = self.participants.values_list('id', flat=True)
+        logs = ActivityLog.objects.filter(
+            user_id__in=participant_ids,
+            activity_date__range=(self.start_date, self.end_date),
+        )
+        if self.category_id:
+            logs = logs.filter(category_id=self.category_id)
+        return logs.aggregate(total=Sum('points_earned'))['total'] or 0
+
+    @property
+    def team_progress_percent(self):
+        if not self.target_points:
+            return 0
+        return min(100, int((self.team_points / self.target_points) * 100))
+
+    @property
+    def is_goal_reached(self):
+        return self.team_points >= self.target_points
 
     def __str__(self):
         return self.title
