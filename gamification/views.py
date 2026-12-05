@@ -9,6 +9,7 @@ from activities.models import ActivityLog
 from common.mixins import ManagerRequiredMixin, HRRequiredMixin
 from .forms import ChallengeForm, BadgeForm
 from .models import Badge, Challenge
+from .tasks import send_badge_review_email_task
 
 
 class ChallengeListView(LoginRequiredMixin, ListView):
@@ -209,6 +210,12 @@ class BadgeReviewActionView(HRRequiredMixin, View):
             activity.badge_review_status = 'APPROVED'
             activity.save(update_fields=['badge_review_status'])
             badge.awarded_to.add(activity.user)
+            send_badge_review_email_task.delay(
+                activity.user.email,
+                activity.user.profile.full_name,
+                badge.name,
+                'approved',
+            )
             messages.success(
                 request,
                 f"Approved! '{badge.name}' awarded to {activity.user.profile.full_name}.",
@@ -220,6 +227,12 @@ class BadgeReviewActionView(HRRequiredMixin, View):
                 activity.points_earned = 0
                 update_fields.append('points_earned')
             activity.save(update_fields=update_fields)
+            send_badge_review_email_task.delay(
+                activity.user.email,
+                activity.user.profile.full_name,
+                badge.name,
+                'rejected',
+            )
             messages.info(
                 request,
                 f"Rejected '{badge.name}' claim from {activity.user.profile.full_name}.",
