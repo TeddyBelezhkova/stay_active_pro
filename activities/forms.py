@@ -4,6 +4,13 @@ from .models import ActivityCategory, ActivityLog
 
 
 class ActivityLogForm(forms.ModelForm):
+    points_summary = forms.CharField(
+        disabled=True,
+        required=False,
+        label="Points Earned",
+        help_text="Calculated automatically from duration and category rate.",
+        widget=forms.TextInput(attrs={"class": "form-control"}),
+    )
     class Meta:
         model = ActivityLog
         fields = (
@@ -37,6 +44,21 @@ class ActivityLogForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields['requested_badge'].queryset = Badge.objects.filter(badge_type='SPECIAL')
         self.fields['requested_badge'].empty_label = '– None (Standard Activity) –'
+
+        # show existing earned points when editing a log, or a preview note when creating one
+        if self.instance and self.instance.pk:
+            self.fields["points_summary"].initial = f"{self.instance.points_earned} pts"
+        else:
+            self.fields["points_summary"].initial = "Calculated automatically on save"
+
+        # place Points Earned right after duration_minutes
+        ordered = []
+        for name in self.fields:
+            if name != "points_summary":
+                ordered.append(name)
+                if name == "duration_minutes":
+                    ordered.append("points_summary")
+        self.order_fields(ordered)
 
     def clean(self):
         cleaned_data = super().clean()
@@ -80,6 +102,6 @@ class ActivityCategoryForm(forms.ModelForm):
         fields = ('name', 'points_per_minute', 'icon_name')
         widgets = {
             'name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g. Swimming, Hiking, Yoga'}),
-            'points_per_minutes': forms.NumberInput(attrs={'class': 'form-control', 'min': 1, 'max': 100}),
+            'points_per_minute': forms.NumberInput(attrs={'class': 'form-control', 'min': 1, 'max': 100}),
             'icon_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g. activity, heart, award'}),
         }

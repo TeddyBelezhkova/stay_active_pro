@@ -5,6 +5,7 @@ from django.contrib.auth.models import Group
 from django.core import mail
 from django.urls import reverse
 from rest_framework.test import APIClient
+from activities.forms import ActivityLogForm
 from activities.models import ActivityCategory, ActivityLog
 from departments.models import Department
 from gamification.models import Badge, Challenge
@@ -17,14 +18,14 @@ class StayActiveCoreAndAPITests(TestCase):
     def setUp(self):
         self.dept = Department.objects.create(
             name='Engineering',
-            description='Build and create',
+            description='Build a better Ironman',
         )
         self.employee = User.objects.create_user(
             email='emp@test.local',
             password='Password123!',
         )
-        self.employee.profile.first_name = 'Alice'
-        self.employee.profile.last_name = 'Employee'
+        self.employee.profile.first_name = 'Elena'
+        self.employee.profile.last_name = 'Dimova'
         self.employee.profile.department = self.dept
         self.employee.profile.save()
 
@@ -32,8 +33,8 @@ class StayActiveCoreAndAPITests(TestCase):
             email='peer@test.local',
             password='Password123!',
         )
-        self.coworker.profile.first_name = 'Bob'
-        self.coworker.profile.last_name = 'Peer'
+        self.coworker.profile.first_name = 'Bozhidar'
+        self.coworker.profile.last_name = 'Todorov'
         self.coworker.profile.department = self.dept
         self.coworker.profile.save()
 
@@ -43,8 +44,8 @@ class StayActiveCoreAndAPITests(TestCase):
             password='Password123!',
         )
         self.hr_user.groups.add(hr_group)
-        self.hr_user.profile.first_name = 'Hannah'
-        self.hr_user.profile.last_name = 'HR'
+        self.hr_user.profile.first_name = 'Kalina'
+        self.hr_user.profile.last_name = 'Ivanova'
         self.hr_user.profile.save()
 
         self.running = ActivityCategory.objects.create(
@@ -63,6 +64,37 @@ class StayActiveCoreAndAPITests(TestCase):
             badge_type='SPECIAL',
         )
 
+    def test_profile_created_automatically_for_new_user(self):
+        new_user = User.objects.create_user(
+            email='newcomer@test.local',
+            password='Password123!',
+        )
+        self.assertTrue(hasattr(new_user, 'profile'))
+        self.assertEqual(new_user.profile.user, new_user)
+
+    def test_activity_log_calculates_points_automatically(self):
+        log = ActivityLog.objects.create(
+            user=self.employee,
+            category=self.running,
+            title='Morning 5K Run',
+            duration_minutes=30,
+            activity_date=date.today(),
+        )
+        self.assertEqual(log.points_earned, 300)
+
+    def test_activity_log_form_rejects_future_date(self):
+        form = ActivityLogForm(
+            data={
+                'category': self.running.pk,
+                'title': 'Future Workout',
+                'duration_minutes': 20,
+                'activity_date': date.today() + timedelta(days=2),
+                'is_public': True,
+            }
+        )
+        self.assertFalse(form.is_valid())
+        self.assertIn('activity_date', form.errors)
+
     def test_custom_404_page_renders(self):
         response = self.client.get('/non-existent-page-xyz/')
         self.assertEqual(response.status_code, 404)
@@ -73,6 +105,20 @@ class StayActiveCoreAndAPITests(TestCase):
         response = self.client.get(reverse('gamification:badge-review-list'))
         self.assertEqual(response.status_code, 403)
         self.assertTemplateUsed(response, '403.html')
+
+    def test_peer_cannot_access_another_users_activity_detail_via_api(self):
+        private_log = ActivityLog.objects.create(
+            user=self.employee,
+            category=self.running,
+            title='Private Jog',
+            duration_minutes=15,
+            activity_date=date.today(),
+            is_public=False,
+        )
+        api_client = APIClient()
+        api_client.force_authenticate(user=self.coworker)
+        response = api_client.get(f'/api/activities/{private_log.pk}/')
+        self.assertEqual(response.status_code, 404)
 
     def test_pending_special_badge_hidden_from_peer_api_feed(self):
         pending_log = ActivityLog.objects.create(
@@ -120,9 +166,17 @@ class StayActiveCoreAndAPITests(TestCase):
         self.assertEqual(len(mail.outbox), 1)
         self.assertIn('Rejected', mail.outbox[0].subject)
 
-    def test_drf_endpoints_require_auth_and_return_data(self):
+    def test_drf_token_auth_and_endpoints_return_data(self):
         anon_client = APIClient()
         self.assertEqual(anon_client.get('/api/leaderboard/').status_code, 403)
+
+        token_res = anon_client.post(
+            '/api/token/',
+            {'username': 'emp@test.local', 'password': 'Password123!'},
+            format='json',
+        )
+        self.assertEqual(token_res.status_code, 200)
+        token = token_res.data['token']
 
         Challenge.objects.create(
             title='December Sprint',
@@ -135,12 +189,12 @@ class StayActiveCoreAndAPITests(TestCase):
             is_active=True,
         )
 
-        auth_client = APIClient()
-        auth_client.force_authenticate(user=self.employee)
+        token_client = APIClient()
+        token_client.credentials(HTTP_AUTHORIZATION=f'Token {token}')
 
-        self.assertEqual(auth_client.get('/api/categories/').status_code, 200)
-        self.assertEqual(auth_client.get('/api/challenges/').status_code, 200)
-        leaderboard_res = auth_client.get('/api/leaderboard/')
+        self.assertEqual(token_client.get('/api/categories/').status_code, 200)
+        self.assertEqual(token_client.get('/api/challenges/').status_code, 200)
+        leaderboard_res = token_client.get('/api/leaderboard/')
         self.assertEqual(leaderboard_res.status_code, 200)
         self.assertEqual(leaderboard_res.data[0]['name'], 'Engineering')
 

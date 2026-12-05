@@ -51,6 +51,14 @@ class AppUserLoginForm(AuthenticationForm):
 
 
 class ProfileUpdateForm(forms.ModelForm):
+    email = forms.EmailField(
+        disabled=True,
+        required=False,
+        label="Account Email",
+        help_text="Login email cannot be changed from profile settings.",
+        widget=forms.EmailInput(attrs={"class": "form-control"}),
+    )
+
     class Meta:
         model = Profile
         fields = ('first_name', 'last_name', 'job_title', 'department', 'bio', 'avatar')
@@ -62,3 +70,13 @@ class ProfileUpdateForm(forms.ModelForm):
             'bio': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Share your fitness goals...'}),
             'avatar': forms.ClearableFileInput(attrs={'class': 'form-control'}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # when editing a profile, the linked AppUser email is read-only context
+        if self.instance and getattr(self.instance, "user_id", None):
+            self.fields["email"].initial = self.instance.user.email
+
+        # the disabled account email field appears above First Name
+        field_order = ["email"] + [name for name in self.fields if name != "email"]
+        self.order_fields(field_order)
