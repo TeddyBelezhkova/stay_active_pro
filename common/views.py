@@ -1,5 +1,6 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.db.models import Sum
+from django.db.models import Sum, Q
+from django.shortcuts import render
 from django.views.generic import TemplateView
 from activities.models import ActivityLog
 from departments.models import Department
@@ -28,7 +29,14 @@ class DashboardView(LoginRequiredMixin, TemplateView):
         context['recent_user_logs'] = user_logs[:5]
         context['community_feed'] = (
             ActivityLog.objects.filter(is_public=True)
+            .filter(Q(requested_badge__isnull=True) | Q(badge_review_status='APPROVED'))
             .select_related('user', 'user__profile', 'category')[:10]
         )
         context['active_challenges'] = Challenge.objects.filter(is_active=True)[:3]
         return context
+
+def custom_403_view(request, exception=None):
+    return render(request, '403.html', status=403)
+
+def custom_404_view(request, exception=None):
+    return render(request, '404.html', status=404)

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}404 Page Not Found | StayActive Pro{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-5">
+    <div class="col-md-6 text-center">
+        <div class="card border-0 shadow-sm p-5">
+            <div class="text-warning display-1 fw-bold mb-2">404</div>
+            <h3 class="fw-bold mb-2">Workout Trail Not Found</h3>
+            <p class="text-muted mb-4">
+                The page, activity, or challenge you're looking for doesn't exist or may have been moved.
+            </p>
+            <div class="d-flex justify-content-center gap-2">
+                <a href="{% url 'common:dashboard' %}" class="btn btn-success">Go to Dashboard</a>
+                <a href="{% url 'activities:list' %}" class="btn btn-outline-dark">Browse Activities</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
