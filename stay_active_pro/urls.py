@@ -27,6 +27,7 @@ urlpatterns = [
     path('departments/', include('departments.urls')),
     path('gamification/', include('gamification.urls')),
     path('social/', include('social.urls')),
+    path('api/', include('common.api_urls')),
 ]
 
 if settings.DEBUG:
