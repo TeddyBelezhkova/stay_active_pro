@@ -7,6 +7,8 @@ from .models import Profile
 
 @receiver(post_save, sender=settings.AUTH_USER_MODEL)
 def create_user_profile_and_assign_group(sender, instance, created, **kwargs):
+    if kwargs.get("raw"):
+        return
     if created:
         Profile.objects.create(user=instance)
         employees_group, _ = Group.objects.get_or_create(name='Employees')
