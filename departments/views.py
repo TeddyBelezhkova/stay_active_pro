@@ -1,8 +1,9 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.db.models import Count, Sum
+from django.db.models import Count, Sum, Value
+from django.db.models.functions import Coalesce
 from django.urls import reverse_lazy
-from django.views.generic import CreateView, DetailView, ListView, UpdateView
+from django.views.generic import CreateView, DetailView, ListView, UpdateView, DeleteView
 from common.mixins import ManagerRequiredMixin
 from .forms import DepartmentForm
 from .models import Department
@@ -18,7 +19,10 @@ class DepartmentListView(LoginRequiredMixin, ListView):
             Department.objects.select_related('lead', 'lead__profile')
             .annotate(
                 total_members=Count('members', distinct=True),
-                total_points=Sum('members__user__activity_logs__points_earned'),
+                total_points=Coalesce(
+                    Sum('members__user__activity_logs__points_earned'),
+                    Value(0),
+                ),
             )
             .order_by('-total_points', 'name')
         )
@@ -39,17 +43,15 @@ class DepartmentDetailView(LoginRequiredMixin, DetailView):
         context = super().get_context_data(**kwargs)
         members = (
             self.object.members.select_related('user')
-            .annotate(points=Sum('user__activity_logs__points_earned'))
+            .annotate(points=Coalesce(Sum('user__activity_logs__points_earned'), Value(0)))
             .order_by('-points', 'first_name')
         )
         user = self.request.user
+        is_manager = user.is_staff or user.groups.filter(name='Managers').exists()
         context['members'] = members
-        context['department_points'] = sum(m.points or 0 for m in members)
-        context['can_manage'] = (
-            user.is_staff
-            or user.groups.filter(name='Managers').exists()
-            or self.object.lead == user
-        )
+        context['department_points'] = sum(m.points for m in members)
+        context['is_manager'] = is_manager
+        context['can_manage'] = is_manager or self.object.lead == user
         return context
 
 
@@ -76,3 +78,12 @@ class DepartmentUpdateView(ManagerRequiredMixin, UpdateView):
         messages.success(self.request, f"Department '{form.instance.name}' updated.")
         return super().form_valid(form)
 
+
+class DepartmentDeleteView(ManagerRequiredMixin, DeleteView):
+    model = Department
+    template_name = 'departments/department_confirm_delete.html'
+    success_url = reverse_lazy('departments:list')
+
+    def form_valid(self, form):
+        messages.success(self.request, f"Department '{self.object.name}' deleted.")
+        return super().form_valid(form)

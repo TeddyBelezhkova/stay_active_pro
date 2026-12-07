@@ -4,12 +4,16 @@
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-lg-8">
-        <div class="d-flex gap-3">
-            <a href="{% url 'activities:list' %}" class="text-decoration-none small">&larr; Back to Activities</a>
-            <span class="text-muted small">&middot;</span>
-            <a href="{% url 'activities:fame-board' %}" class="text-decoration-none small">&larr; Go to Wall of Fame</a>
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <a href="{% url 'activities:list' %}" class="btn btn-pill-nav btn-sm">
+                <i class="bi bi-activity me-1"></i>Go to Activities
+            </a>
+            <a href="{% url 'activities:fame-board' %}" class="btn btn-pill-fame btn-sm">
+                <i class="bi bi-stars me-1"></i>Go to Wall of Fame
+            </a>
         </div>
-        <div class="card border-0 shadow-sm mt-2 mb-4">
+
+        <div class="card border-0 shadow-sm mb-4">
             <div class="card-body p-4">
                 <div class="d-flex justify-content-between align-items-start mb-3">
                     <div>
@@ -39,7 +43,7 @@
                 </div>
 
                 {% if activity.evidence_image and can_view_image %}
-                    <div class="my-3 text-center bg-light rounded p-2">
+                    <div class="my-3 text-center rounded p-2" style="background-color: rgba(255, 255, 255, 0.45); border: 1px solid rgba(15, 29, 58, 0.14);">
                         <img src="{{ activity.evidence_image.url }}" alt="{{ activity.title }}" class="img-fluid rounded" style="max-height: 420px; object-fit: cover;">
                         {% if not activity.is_image_public %}
                             <div class="text-muted small mt-1"><i class="bi bi-lock-fill me-1"></i>Private Photo (visible only to you &amp; HR)</div>
@@ -49,19 +53,19 @@
 
                 <div class="row g-3 my-3">
                     <div class="col-sm-4">
-                        <div class="border rounded p-3 text-center">
+                        <div class="rounded p-3 text-center" style="background-color: rgba(255, 255, 255, 0.45); border: 1px solid rgba(15, 29, 58, 0.15);">
                             <div class="text-muted small">Duration</div>
                             <div class="fw-bold fs-5">{{ activity.duration_minutes }} min</div>
                         </div>
                     </div>
                     <div class="col-sm-4">
-                        <div class="border rounded p-3 text-center">
+                        <div class="rounded p-3 text-center" style="background-color: rgba(255, 255, 255, 0.45); border: 1px solid rgba(15, 29, 58, 0.15);">
                             <div class="text-muted small">Distance</div>
                             <div class="fw-bold fs-5">{% if activity.distance_km %}{{ activity.distance_km }} km{% else %}&mdash;{% endif %}</div>
                         </div>
                     </div>
                     <div class="col-sm-4">
-                        <div class="border rounded p-3 text-center">
+                        <div class="rounded p-3 text-center" style="background-color: rgba(255, 255, 255, 0.45); border: 1px solid rgba(15, 29, 58, 0.15);">
                             <div class="text-muted small">Visibility</div>
                             <div class="fw-bold fs-5">{% if activity.is_public %}Public{% else %}Private{% endif %}</div>
                         </div>

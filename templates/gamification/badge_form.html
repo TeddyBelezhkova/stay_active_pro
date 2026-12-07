@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load static %}
 {% block title %}{% if object %}Edit Badge{% else %}Create Badge{% endif %} | StayActive Pro{% endblock %}
 
 {% block content %}
@@ -6,14 +7,31 @@
     <div class="col-md-6">
         <div class="card border-0 shadow-sm">
             <div class="card-body p-4">
-                <h4 class="mb-1">{% if object %}Edit Wellness Badge{% else %}New Wellness Badge{% endif %}</h4>
+                <h4 class="fw-bold mb-1">{% if object %}Edit Badge{% else %}New Badge{% endif %}</h4>
                 <p class="text-muted small mb-4">Configure a points milestone or HR-verified special achievement badge.</p>
 
-                <form method="post" novalidate>
+                {% if object %}
+                    <div class="badge-stage rounded-3 mb-4" style="height: 140px;">
+                        {% if object.image %}
+                            <img src="{{ object.image.url }}" alt="{{ object.name }}" class="badge-emblem-img" style="max-height: 110px;">
+                        {% else %}
+                            <img src="{% static object.image_static_path %}"
+                                 alt="{{ object.name }}"
+                                 class="badge-emblem-img"
+                                 style="max-height: 110px;"
+                                 onerror="this.style.display='none'; this.nextElementSibling.classList.remove('d-none');">
+                            <span class="badge rounded-pill bg-success p-3 d-none">
+                                <i class="bi bi-{{ object.icon_name }} fs-3"></i>
+                            </span>
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+                <form method="post" enctype="multipart/form-data" novalidate>
                     {% csrf_token %}
                     {% for field in form %}
                         <div class="mb-3">
-                            <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                            <label for="{{ field.id_for_label }}" class="form-label fw-medium">{{ field.label }}</label>
                             {{ field }}
                             {% if field.help_text %}
                                 <div class="form-text">{{ field.help_text }}</div>

@@ -16,9 +16,24 @@
     {% for item in fame_activities %}
         <div class="col-md-6 col-lg-4">
             <div class="card h-100 border-0 shadow-sm overflow-hidden">
-                <a href="{% url 'activities:detail' item.pk %}">
-                    <img src="{{ item.evidence_image.url }}" alt="{{ item.title }}" class="card-img-top" style="height: 240px; object-fit: cover;">
-                </a>
+                <div class="fame-photo-wrapper"
+                     role="button"
+                     tabindex="0"
+                     data-bs-toggle="modal"
+                     data-bs-target="#fameLightboxModal"
+                     data-photo-url="{{ item.evidence_image.url }}"
+                     data-photo-title="{{ item.title }}"
+                     data-photo-meta="By {{ item.user.profile.full_name }} · {{ item.activity_date }}"
+                     data-detail-url="{% url 'activities:detail' item.pk %}"
+                     title="Click to view full size">
+                    <img src="{{ item.evidence_image.url }}"
+                         alt="{{ item.title }}"
+                         class="fame-photo-thumb">
+                    <span class="fame-photo-zoom-hint">
+                        <i class="bi bi-arrows-fullscreen me-1"></i>Full Size
+                    </span>
+                </div>
+
                 <div class="card-body d-flex flex-column">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <span class="badge bg-secondary">{{ item.category.name }}</span>
@@ -32,7 +47,7 @@
                         </div>
                     {% endif %}
                     <h5 class="card-title mb-1">
-                        <a href="{% url 'activities:detail' item.pk %}" class="text-decoration-none text-dark">{{ item.title }}</a>
+                        <a href="{% url 'activities:detail' item.pk %}" class="text-decoration-none">{{ item.title }}</a>
                     </h5>
                     <p class="text-muted small mb-3">
                         By <strong>{{ item.user.profile.full_name }}</strong> &middot; {{ item.activity_date }}
@@ -63,4 +78,62 @@
         </ul>
     </nav>
 {% endif %}
+
+<!-- Full-Size Photo Lightbox Modal -->
+<div class="modal fade" id="fameLightboxModal" tabindex="-1" aria-labelledby="fameLightboxTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
+        <div class="modal-content bg-dark text-white border-0 shadow-lg">
+            <div class="modal-header border-secondary py-2 px-3">
+                <div>
+                    <h5 class="modal-title mb-0" id="fameLightboxTitle"></h5>
+                    <small class="text-light opacity-75" id="fameLightboxMeta"></small>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center p-2 bg-black">
+                <img id="fameLightboxImg"
+                     src=""
+                     alt=""
+                     class="img-fluid rounded"
+                     style="max-height: 82vh; width: auto; object-fit: contain;">
+            </div>
+            <div class="modal-footer border-secondary py-2 px-3 justify-content-between">
+                <span class="small text-light opacity-75">Press <kbd>Esc</kbd> or click outside to close</span>
+                <div class="d-flex gap-2">
+                    <a id="fameLightboxDetailBtn" href="#" class="btn btn-primary btn-sm">
+                        <i class="bi bi-chat-heart me-1"></i>View Activity &amp; Cheer
+                    </a>
+                    <button type="button" class="btn btn-outline-light btn-sm" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const lightboxModal = document.getElementById('fameLightboxModal');
+    if (!lightboxModal) return;
+
+    lightboxModal.addEventListener('show.bs.modal', function (event) {
+        const trigger = event.relatedTarget;
+        if (!trigger) return;
+
+        const img = document.getElementById('fameLightboxImg');
+        const title = document.getElementById('fameLightboxTitle');
+        const meta = document.getElementById('fameLightboxMeta');
+        const detailBtn = document.getElementById('fameLightboxDetailBtn');
+
+        img.src = trigger.getAttribute('data-photo-url') || '';
+        img.alt = trigger.getAttribute('data-photo-title') || 'Workout photo';
+        title.textContent = trigger.getAttribute('data-photo-title') || '';
+        meta.textContent = trigger.getAttribute('data-photo-meta') || '';
+        detailBtn.href = trigger.getAttribute('data-detail-url') || '#';
+    });
+
+    lightboxModal.addEventListener('hidden.bs.modal', function () {
+        document.getElementById('fameLightboxImg').src = '';
+    });
+});
+</script>
 {% endblock %}

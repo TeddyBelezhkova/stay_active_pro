@@ -108,6 +108,12 @@ class Badge(TimeStampedModel):
         help_text="Total wellness points required (for Points Milestone badges).",
     )
     icon_name = models.CharField(max_length=40, default="award")
+    image = models.ImageField(
+        upload_to="badges/",
+        blank=True,
+        null=True,
+        help_text="Upload a transparent PNG badge emblem (optional).",
+    )
     awarded_to = models.ManyToManyField(
         settings.AUTH_USER_MODEL,
         blank=True,
@@ -116,6 +122,12 @@ class Badge(TimeStampedModel):
 
     class Meta:
         ordering = ["badge_type", "points_threshold", "name"]
+
+    @property
+    def image_static_path(self):
+        # Uses icon_name if set to a custom slug (not default 'award'), otherwise slugifies badge name
+        filename = self.icon_name if self.icon_name and self.icon_name != "award" else slugify(self.name)
+        return f"images/badges/{filename}.png"
 
     def __str__(self):
         if self.badge_type == "SPECIAL":

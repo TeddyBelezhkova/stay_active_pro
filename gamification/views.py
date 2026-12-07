@@ -4,7 +4,7 @@ from django.db.models import Count, Sum
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.views import View
-from django.views.generic import CreateView, DetailView, ListView, UpdateView
+from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 from activities.models import ActivityLog
 from common.mixins import ManagerRequiredMixin, HRRequiredMixin
 from .forms import ChallengeForm, BadgeForm
@@ -103,6 +103,16 @@ class ChallengeUpdateView(ManagerRequiredMixin, UpdateView):
 
     def form_valid(self, form):
         messages.success(self.request, f"Challenge '{form.instance.title}' updated.")
+        return super().form_valid(form)
+
+
+class ChallengeDeleteView(ManagerRequiredMixin, DeleteView):
+    model = Challenge
+    template_name = 'gamification/challenge_confirm_delete.html'
+    success_url = reverse_lazy('gamification:challenge-list')
+
+    def form_valid(self, form):
+        messages.success(self.request, f"Challenge '{self.object.title}' has been deleted.")
         return super().form_valid(form)
 
 
@@ -259,4 +269,13 @@ class BadgeUpdateView(HRRequiredMixin, UpdateView):
 
     def form_valid(self, form):
         messages.success(self.request, f"Badge '{form.instance.name}' updated.")
+        return super().form_valid(form)
+
+class BadgeDeleteView(HRRequiredMixin, DeleteView):
+    model = Badge
+    template_name = 'gamification/badge_confirm_delete.html'
+    success_url = reverse_lazy('gamification:badge-list')
+
+    def form_valid(self, form):
+        messages.success(self.request, f"Badge '{self.object.name}' has been deleted.")
         return super().form_valid(form)

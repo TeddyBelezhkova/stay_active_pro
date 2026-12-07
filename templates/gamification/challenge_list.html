@@ -4,7 +4,7 @@
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
-        <h2 class="mb-0">Wellness Challenges</h2>
+        <h2 class="mb-0">Challenges</h2>
         <p class="text-muted small mb-0">Join collaborative team goals and pool your points together</p>
     </div>
     <div class="d-flex gap-2">
@@ -74,13 +74,27 @@
                         {% if challenge.pk in joined_ids %}
                             <span class="badge bg-light text-success border d-flex align-items-center">Joined</span>
                         {% endif %}
+                        {% if is_manager %}
+                            <div class="btn-group btn-group-sm" role="group" aria-label="Manage Challenge">
+                                <a href="{% url 'gamification:challenge-edit' challenge.slug %}"
+                                   class="btn btn-outline-primary"
+                                   title="Edit Challenge">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                                <a href="{% url 'gamification:challenge-delete' challenge.slug %}"
+                                   class="btn btn-outline-danger"
+                                   title="Delete Challenge">
+                                    <i class="bi bi-trash3"></i>
+                                </a>
+                            </div>
+                        {% endif %}
                     </div>
                 </div>
             </div>
         </div>
     {% empty %}
         <div class="col-12">
-            <div class="alert alert-light border">No wellness challenges created yet.</div>
+            <div class="alert alert-light border">No challenges created yet.</div>
         </div>
     {% endfor %}
 </div>
