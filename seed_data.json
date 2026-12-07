@@ -1,0 +1,1021 @@
+[
+{
+  "model": "auth.group",
+  "fields": {
+    "name": "Employees",
+    "permissions": []
+  }
+},
+{
+  "model": "auth.group",
+  "fields": {
+    "name": "Managers",
+    "permissions": []
+  }
+},
+{
+  "model": "auth.group",
+  "fields": {
+    "name": "HR",
+    "permissions": []
+  }
+},
+{
+  "model": "accounts.appuser",
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$I0Bq75kpsbs1eXcBYiPH59$JatBeCH2++oDL3+iBB5dp6XI9R9XXChh61XPny1S//4=",
+    "last_login": "2026-12-03T08:36:00.525Z",
+    "is_superuser": true,
+    "email": "admin@stayactive.local",
+    "is_active": true,
+    "is_staff": true,
+    "date_joined": "2026-11-28T15:16:13.926Z",
+    "groups": [
+      [
+        "Employees"
+      ]
+    ],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.appuser",
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$vsvNYzeSjKB602VViq4pls$Xc4YYB0jGe9GaHkiuSgjozazP21J/gLtcBl5WYUMoiM=",
+    "last_login": "2026-12-04T20:18:18.389Z",
+    "is_superuser": false,
+    "email": "employee@stayactive.local",
+    "is_active": true,
+    "is_staff": false,
+    "date_joined": "2026-11-30T19:26:44.216Z",
+    "groups": [
+      [
+        "Employees"
+      ]
+    ],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.appuser",
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$AJMqHDpMzZXdb3TpCzlC77$0N5S/c9RIGKbucZ/0nRSQWZo9zO4BAoQomGbCJ3Liqw=",
+    "last_login": "2026-12-05T19:31:56.376Z",
+    "is_superuser": false,
+    "email": "manager@stayactive.local",
+    "is_active": true,
+    "is_staff": false,
+    "date_joined": "2026-11-30T19:29:54.968Z",
+    "groups": [
+      [
+        "Employees"
+      ],
+      [
+        "Managers"
+      ]
+    ],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.appuser",
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$nthhdxHvf7C6RzISU4niwU$SWfxFsrDTWHNARn3rdTfNtrNwJofWG+QvDT+LGwepD8=",
+    "last_login": "2026-12-05T19:32:41.485Z",
+    "is_superuser": false,
+    "email": "HR@stayactive.local",
+    "is_active": true,
+    "is_staff": false,
+    "date_joined": "2026-12-03T07:51:52.661Z",
+    "groups": [
+      [
+        "Employees"
+      ],
+      [
+        "HR"
+      ]
+    ],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.profile",
+  "pk": 2,
+  "fields": {
+    "user": [
+      "admin@stayactive.local"
+    ],
+    "first_name": "",
+    "last_name": "",
+    "job_title": "",
+    "department": null,
+    "bio": "",
+    "avatar": ""
+  }
+},
+{
+  "model": "accounts.profile",
+  "pk": 3,
+  "fields": {
+    "user": [
+      "employee@stayactive.local"
+    ],
+    "first_name": "Ivan",
+    "last_name": "Ivanov",
+    "job_title": "Media Analyst",
+    "department": 1,
+    "bio": "",
+    "avatar": ""
+  }
+},
+{
+  "model": "accounts.profile",
+  "pk": 4,
+  "fields": {
+    "user": [
+      "manager@stayactive.local"
+    ],
+    "first_name": "John",
+    "last_name": "Wick",
+    "job_title": "Team Manager",
+    "department": 1,
+    "bio": "",
+    "avatar": ""
+  }
+},
+{
+  "model": "accounts.profile",
+  "pk": 5,
+  "fields": {
+    "user": [
+      "HR@stayactive.local"
+    ],
+    "first_name": "Human",
+    "last_name": "Resourcer",
+    "job_title": "HR Specialist",
+    "department": 2,
+    "bio": "",
+    "avatar": ""
+  }
+},
+{
+  "model": "departments.department",
+  "pk": 1,
+  "fields": {
+    "created_at": "2026-12-01T18:00:57.051Z",
+    "updated_at": "2026-12-01T18:01:44.239Z",
+    "name": "Engineering",
+    "slug": "engineering",
+    "description": "Build and create to overcome and move forward",
+    "lead": [
+      "manager@stayactive.local"
+    ]
+  }
+},
+{
+  "model": "departments.department",
+  "pk": 2,
+  "fields": {
+    "created_at": "2026-12-03T07:53:41.316Z",
+    "updated_at": "2026-12-03T07:53:41.316Z",
+    "name": "HR",
+    "slug": "hr",
+    "description": "Human Resources & Recruitment",
+    "lead": [
+      "HR@stayactive.local"
+    ]
+  }
+},
+{
+  "model": "departments.department",
+  "pk": 3,
+  "fields": {
+    "created_at": "2026-12-04T16:33:47.729Z",
+    "updated_at": "2026-12-04T16:33:47.729Z",
+    "name": "Marketing",
+    "slug": "marketing",
+    "description": "",
+    "lead": null
+  }
+},
+{
+  "model": "activities.activitycategory",
+  "pk": 1,
+  "fields": {
+    "created_at": "2026-12-01T17:59:17.882Z",
+    "updated_at": "2026-12-01T17:59:17.882Z",
+    "name": "Running",
+    "slug": "running",
+    "points_per_minute": 10,
+    "icon_name": "activity"
+  }
+},
+{
+  "model": "activities.activitycategory",
+  "pk": 2,
+  "fields": {
+    "created_at": "2026-12-01T17:59:29.040Z",
+    "updated_at": "2026-12-01T17:59:29.040Z",
+    "name": "Cycling",
+    "slug": "cycling",
+    "points_per_minute": 8,
+    "icon_name": "activity"
+  }
+},
+{
+  "model": "activities.activitycategory",
+  "pk": 3,
+  "fields": {
+    "created_at": "2026-12-01T17:59:40.378Z",
+    "updated_at": "2026-12-01T17:59:40.378Z",
+    "name": "Strength Training",
+    "slug": "strength-training",
+    "points_per_minute": 12,
+    "icon_name": "activity"
+  }
+},
+{
+  "model": "activities.activitycategory",
+  "pk": 4,
+  "fields": {
+    "created_at": "2026-12-03T08:36:44.185Z",
+    "updated_at": "2026-12-03T08:36:44.185Z",
+    "name": "Special Badge",
+    "slug": "special-badge",
+    "points_per_minute": 10,
+    "icon_name": "activity"
+  }
+},
+{
+  "model": "activities.activitylog",
+  "pk": 2,
+  "fields": {
+    "created_at": "2026-12-01T18:14:49.833Z",
+    "updated_at": "2026-12-01T18:14:49.834Z",
+    "user": [
+      "employee@stayactive.local"
+    ],
+    "category": 2,
+    "title": "Cycling 15km in the park",
+    "duration_minutes": 25,
+    "distance_km": "15.00",
+    "intensity": "MODERATE",
+    "activity_date": "2026-12-01",
+    "notes": "",
+    "points_earned": 200,
+    "is_public": true,
+    "evidence_image": "",
+    "is_image_public": true,
+    "requested_badge": null,
+    "badge_review_status": "NONE"
+  }
+},
+{
+  "model": "activities.activitylog",
+  "pk": 3,
+  "fields": {
+    "created_at": "2026-12-03T06:29:57.864Z",
+    "updated_at": "2026-12-03T06:29:57.864Z",
+    "user": [
+      "employee@stayactive.local"
+    ],
+    "category": 1,
+    "title": "Morning run with a pet",
+    "duration_minutes": 25,
+    "distance_km": "3.00",
+    "intensity": "MODERATE",
+    "activity_date": "2026-12-03",
+    "notes": "",
+    "points_earned": 250,
+    "is_public": true,
+    "evidence_image": "",
+    "is_image_public": true,
+    "requested_badge": null,
+    "badge_review_status": "NONE"
+  }
+},
+{
+  "model": "activities.activitylog",
+  "pk": 4,
+  "fields": {
+    "created_at": "2026-12-03T08:02:17.413Z",
+    "updated_at": "2026-12-03T08:02:17.413Z",
+    "user": [
+      "employee@stayactive.local"
+    ],
+    "category": 2,
+    "title": "yoga pose",
+    "duration_minutes": 15,
+    "distance_km": null,
+    "intensity": "MODERATE",
+    "activity_date": "2026-12-03",
+    "notes": "",
+    "points_earned": 120,
+    "is_public": true,
+    "evidence_image": "activities/evidence/2026/12/bluey2.png",
+    "is_image_public": true,
+    "requested_badge": 3,
+    "badge_review_status": "APPROVED"
+  }
+},
+{
+  "model": "activities.activitylog",
+  "pk": 5,
+  "fields": {
+    "created_at": "2026-12-03T08:26:33.765Z",
+    "updated_at": "2026-12-03T08:26:33.765Z",
+    "user": [
+      "employee@stayactive.local"
+    ],
+    "category": 1,
+    "title": "run-Forest-run",
+    "duration_minutes": 10,
+    "distance_km": null,
+    "intensity": "MODERATE",
+    "activity_date": "2026-12-03",
+    "notes": "",
+    "points_earned": 100,
+    "is_public": true,
+    "evidence_image": "activities/evidence/2026/12/bluey_carrying_bingo___a_bluey_png_by_crossoverking16_dfz6hf_w6k6mH1.png",
+    "is_image_public": false,
+    "requested_badge": null,
+    "badge_review_status": "NONE"
+  }
+},
+{
+  "model": "activities.activitylog",
+  "pk": 7,
+  "fields": {
+    "created_at": "2026-12-04T16:22:42.883Z",
+    "updated_at": "2026-12-04T16:22:42.883Z",
+    "user": [
+      "manager@stayactive.local"
+    ],
+    "category": 1,
+    "title": "evening run",
+    "duration_minutes": 60,
+    "distance_km": "5.00",
+    "intensity": "MODERATE",
+    "activity_date": "2026-12-04",
+    "notes": "",
+    "points_earned": 600,
+    "is_public": true,
+    "evidence_image": "activities/evidence/2026/12/Cartoon-Bluey-PNG-HD.png",
+    "is_image_public": true,
+    "requested_badge": null,
+    "badge_review_status": "NONE"
+  }
+},
+{
+  "model": "activities.activitylog",
+  "pk": 8,
+  "fields": {
+    "created_at": "2026-12-04T16:34:43.955Z",
+    "updated_at": "2026-12-04T16:34:43.955Z",
+    "user": [
+      "manager@stayactive.local"
+    ],
+    "category": 2,
+    "title": "@ home",
+    "duration_minutes": 45,
+    "distance_km": "25.00",
+    "intensity": "HIGH",
+    "activity_date": "2026-12-04",
+    "notes": "",
+    "points_earned": 360,
+    "is_public": false,
+    "evidence_image": "",
+    "is_image_public": true,
+    "requested_badge": null,
+    "badge_review_status": "NONE"
+  }
+},
+{
+  "model": "activities.activitylog",
+  "pk": 9,
+  "fields": {
+    "created_at": "2026-12-04T16:38:15.509Z",
+    "updated_at": "2026-12-04T16:38:15.509Z",
+    "user": [
+      "manager@stayactive.local"
+    ],
+    "category": 3,
+    "title": "lifting",
+    "duration_minutes": 15,
+    "distance_km": "1.00",
+    "intensity": "MODERATE",
+    "activity_date": "2026-12-04",
+    "notes": "",
+    "points_earned": 180,
+    "is_public": true,
+    "evidence_image": "",
+    "is_image_public": true,
+    "requested_badge": null,
+    "badge_review_status": "NONE"
+  }
+},
+{
+  "model": "activities.activitylog",
+  "pk": 10,
+  "fields": {
+    "created_at": "2026-12-04T16:40:21.457Z",
+    "updated_at": "2026-12-04T20:16:10.901Z",
+    "user": [
+      "HR@stayactive.local"
+    ],
+    "category": 4,
+    "title": "yoga",
+    "duration_minutes": 15,
+    "distance_km": null,
+    "intensity": "MODERATE",
+    "activity_date": "2026-12-04",
+    "notes": "",
+    "points_earned": 0,
+    "is_public": true,
+    "evidence_image": "activities/evidence/2026/12/1680523121_Clintonfrazier-copy-bluey-birthday-01.jpeg",
+    "is_image_public": true,
+    "requested_badge": 3,
+    "badge_review_status": "REJECTED"
+  }
+},
+{
+  "model": "activities.activitylog",
+  "pk": 11,
+  "fields": {
+    "created_at": "2026-12-04T19:43:25.007Z",
+    "updated_at": "2026-12-04T19:43:25.007Z",
+    "user": [
+      "HR@stayactive.local"
+    ],
+    "category": 4,
+    "title": "secodn try",
+    "duration_minutes": 10,
+    "distance_km": null,
+    "intensity": "MODERATE",
+    "activity_date": "2026-12-04",
+    "notes": "",
+    "points_earned": 100,
+    "is_public": true,
+    "evidence_image": "activities/evidence/2026/12/652a492c-b759-4edd-9559-d11a997012e5.__CR06025001546_PT0_SX970_V1___.jpg",
+    "is_image_public": true,
+    "requested_badge": 3,
+    "badge_review_status": "APPROVED"
+  }
+},
+{
+  "model": "activities.activitylog",
+  "pk": 12,
+  "fields": {
+    "created_at": "2026-12-05T19:27:05.131Z",
+    "updated_at": "2026-12-05T19:27:05.131Z",
+    "user": [
+      "manager@stayactive.local"
+    ],
+    "category": 4,
+    "title": "gggg",
+    "duration_minutes": 5,
+    "distance_km": null,
+    "intensity": "MODERATE",
+    "activity_date": "2026-12-05",
+    "notes": "",
+    "points_earned": 50,
+    "is_public": true,
+    "evidence_image": "activities/evidence/2026/12/794bb15ec884223eb594e6ba2f5aab94.png",
+    "is_image_public": true,
+    "requested_badge": 3,
+    "badge_review_status": "APPROVED"
+  }
+},
+{
+  "model": "activities.activitylog",
+  "pk": 13,
+  "fields": {
+    "created_at": "2026-12-05T19:32:32.016Z",
+    "updated_at": "2026-12-05T19:32:32.016Z",
+    "user": [
+      "manager@stayactive.local"
+    ],
+    "category": 4,
+    "title": "test 2",
+    "duration_minutes": 5,
+    "distance_km": null,
+    "intensity": "MODERATE",
+    "activity_date": "2026-12-05",
+    "notes": "",
+    "points_earned": 50,
+    "is_public": true,
+    "evidence_image": "activities/evidence/2026/12/1680529846_Clintonfrazier-copy-bluey-birthday-02.jpeg",
+    "is_image_public": true,
+    "requested_badge": 3,
+    "badge_review_status": "APPROVED"
+  }
+},
+{
+  "model": "gamification.challenge",
+  "pk": 1,
+  "fields": {
+    "created_at": "2026-12-03T06:27:36.067Z",
+    "updated_at": "2026-12-04T20:09:28.455Z",
+    "title": "December 500-Point Sprint",
+    "slug": "december-500-point-sprint",
+    "description": "Collect at least 500 points from frunning in December.",
+    "category": 1,
+    "target_points": 5000,
+    "start_date": "2026-12-03",
+    "end_date": "2026-12-31",
+    "created_by": [
+      "manager@stayactive.local"
+    ],
+    "is_active": true,
+    "participants": [
+      [
+        "employee@stayactive.local"
+      ],
+      [
+        "manager@stayactive.local"
+      ],
+      [
+        "HR@stayactive.local"
+      ]
+    ]
+  }
+},
+{
+  "model": "gamification.challenge",
+  "pk": 2,
+  "fields": {
+    "created_at": "2026-12-04T20:10:22.777Z",
+    "updated_at": "2026-12-04T20:10:22.777Z",
+    "title": "Christmas Cycle",
+    "slug": "christmas-cycle",
+    "description": "Cycle to the North Pole",
+    "category": 2,
+    "target_points": 5000,
+    "start_date": "2026-12-01",
+    "end_date": "2026-12-31",
+    "created_by": [
+      "HR@stayactive.local"
+    ],
+    "is_active": true,
+    "participants": [
+      [
+        "HR@stayactive.local"
+      ],
+      [
+        "employee@stayactive.local"
+      ]
+    ]
+  }
+},
+{
+  "model": "gamification.challenge",
+  "pk": 3,
+  "fields": {
+    "created_at": "2026-12-04T20:11:10.920Z",
+    "updated_at": "2026-12-04T20:11:10.920Z",
+    "title": "TEST Running",
+    "slug": "test-running",
+    "description": "Run Forest",
+    "category": 1,
+    "target_points": 8000,
+    "start_date": "2026-12-04",
+    "end_date": "2026-12-25",
+    "created_by": [
+      "HR@stayactive.local"
+    ],
+    "is_active": true,
+    "participants": []
+  }
+},
+{
+  "model": "gamification.badge",
+  "pk": 1,
+  "fields": {
+    "created_at": "2026-12-03T06:32:54.355Z",
+    "updated_at": "2026-12-03T06:32:54.355Z",
+    "name": "First Steps",
+    "description": "Lorem Ipsum ....",
+    "badge_type": "POINTS",
+    "points_threshold": 100,
+    "icon_name": "award",
+    "awarded_to": [
+      [
+        "employee@stayactive.local"
+      ],
+      [
+        "manager@stayactive.local"
+      ],
+      [
+        "HR@stayactive.local"
+      ]
+    ]
+  }
+},
+{
+  "model": "gamification.badge",
+  "pk": 2,
+  "fields": {
+    "created_at": "2026-12-03T06:33:14.309Z",
+    "updated_at": "2026-12-03T06:33:14.309Z",
+    "name": "Fitness Pro",
+    "description": "Lorem Ipsum ...",
+    "badge_type": "POINTS",
+    "points_threshold": 500,
+    "icon_name": "award",
+    "awarded_to": [
+      [
+        "employee@stayactive.local"
+      ],
+      [
+        "manager@stayactive.local"
+      ]
+    ]
+  }
+},
+{
+  "model": "gamification.badge",
+  "pk": 3,
+  "fields": {
+    "created_at": "2026-12-03T07:48:52.231Z",
+    "updated_at": "2026-12-03T07:48:52.231Z",
+    "name": "Crow Pose Master",
+    "description": "practice Crow Pose Master",
+    "badge_type": "SPECIAL",
+    "points_threshold": 10,
+    "icon_name": "award",
+    "awarded_to": [
+      [
+        "employee@stayactive.local"
+      ],
+      [
+        "HR@stayactive.local"
+      ],
+      [
+        "manager@stayactive.local"
+      ]
+    ]
+  }
+},
+{
+  "model": "social.activitycomment",
+  "pk": 1,
+  "fields": {
+    "created_at": "2026-12-03T06:35:49.129Z",
+    "updated_at": "2026-12-03T06:35:49.129Z",
+    "activity": 3,
+    "author": [
+      "manager@stayactive.local"
+    ],
+    "content": "Grat start of the day, isn't it :))"
+  }
+},
+{
+  "model": "social.activitycomment",
+  "pk": 2,
+  "fields": {
+    "created_at": "2026-12-03T14:15:05.536Z",
+    "updated_at": "2026-12-03T14:15:05.536Z",
+    "activity": 4,
+    "author": [
+      "HR@stayactive.local"
+    ],
+    "content": "ggg"
+  }
+},
+{
+  "model": "social.kudos",
+  "pk": 5,
+  "fields": {
+    "created_at": "2026-12-03T06:35:30.115Z",
+    "updated_at": "2026-12-03T06:35:30.115Z",
+    "activity": 3,
+    "user": [
+      "manager@stayactive.local"
+    ]
+  }
+},
+{
+  "model": "social.kudos",
+  "pk": 7,
+  "fields": {
+    "created_at": "2026-12-03T08:28:45.657Z",
+    "updated_at": "2026-12-03T08:28:45.657Z",
+    "activity": 4,
+    "user": [
+      "manager@stayactive.local"
+    ]
+  }
+},
+{
+  "model": "social.kudos",
+  "pk": 8,
+  "fields": {
+    "created_at": "2026-12-03T14:14:56.784Z",
+    "updated_at": "2026-12-03T14:14:56.784Z",
+    "activity": 4,
+    "user": [
+      "HR@stayactive.local"
+    ]
+  }
+},
+{
+  "model": "social.kudos",
+  "pk": 9,
+  "fields": {
+    "created_at": "2026-12-04T16:49:04.540Z",
+    "updated_at": "2026-12-04T16:49:04.540Z",
+    "activity": 7,
+    "user": [
+      "employee@stayactive.local"
+    ]
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 1,
+  "fields": {
+    "action_time": "2026-11-30T19:33:57.351Z",
+    "user": [
+      "admin@stayactive.local"
+    ],
+    "content_type": [
+      "auth",
+      "group"
+    ],
+    "object_id": "2",
+    "object_repr": "Managers",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 2,
+  "fields": {
+    "action_time": "2026-11-30T19:34:06.145Z",
+    "user": [
+      "admin@stayactive.local"
+    ],
+    "content_type": [
+      "auth",
+      "group"
+    ],
+    "object_id": "2",
+    "object_repr": "Managers",
+    "action_flag": 2,
+    "change_message": "[]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 3,
+  "fields": {
+    "action_time": "2026-11-30T19:34:58.112Z",
+    "user": [
+      "admin@stayactive.local"
+    ],
+    "content_type": [
+      "accounts",
+      "appuser"
+    ],
+    "object_id": "4",
+    "object_repr": "manager@stayactive.local",
+    "action_flag": 2,
+    "change_message": "[{\"changed\": {\"fields\": [\"Groups\"]}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 4,
+  "fields": {
+    "action_time": "2026-11-30T19:35:35.902Z",
+    "user": [
+      "admin@stayactive.local"
+    ],
+    "content_type": [
+      "accounts",
+      "appuser"
+    ],
+    "object_id": "4",
+    "object_repr": "manager@stayactive.local",
+    "action_flag": 2,
+    "change_message": "[]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 5,
+  "fields": {
+    "action_time": "2026-12-01T17:59:17.940Z",
+    "user": [
+      "admin@stayactive.local"
+    ],
+    "content_type": [
+      "activities",
+      "activitycategory"
+    ],
+    "object_id": "1",
+    "object_repr": "Running (10 pts/min)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 6,
+  "fields": {
+    "action_time": "2026-12-01T17:59:29.041Z",
+    "user": [
+      "admin@stayactive.local"
+    ],
+    "content_type": [
+      "activities",
+      "activitycategory"
+    ],
+    "object_id": "2",
+    "object_repr": "Cycling (8 pts/min)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 7,
+  "fields": {
+    "action_time": "2026-12-01T17:59:40.380Z",
+    "user": [
+      "admin@stayactive.local"
+    ],
+    "content_type": [
+      "activities",
+      "activitycategory"
+    ],
+    "object_id": "3",
+    "object_repr": "Strength Training (12 pts/min)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 8,
+  "fields": {
+    "action_time": "2026-12-03T06:32:54.362Z",
+    "user": [
+      "admin@stayactive.local"
+    ],
+    "content_type": [
+      "gamification",
+      "badge"
+    ],
+    "object_id": "1",
+    "object_repr": "First Steps (100 pts)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 9,
+  "fields": {
+    "action_time": "2026-12-03T06:33:14.313Z",
+    "user": [
+      "admin@stayactive.local"
+    ],
+    "content_type": [
+      "gamification",
+      "badge"
+    ],
+    "object_id": "2",
+    "object_repr": "Fitness Pro (500 pts)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 10,
+  "fields": {
+    "action_time": "2026-12-03T07:48:52.236Z",
+    "user": [
+      "admin@stayactive.local"
+    ],
+    "content_type": [
+      "gamification",
+      "badge"
+    ],
+    "object_id": "3",
+    "object_repr": "Crow Pose Master (Special Achievement)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 11,
+  "fields": {
+    "action_time": "2026-12-03T07:52:53.005Z",
+    "user": [
+      "admin@stayactive.local"
+    ],
+    "content_type": [
+      "accounts",
+      "profile"
+    ],
+    "object_id": "5",
+    "object_repr": "Profile: HR@stayactive.local",
+    "action_flag": 2,
+    "change_message": "[{\"changed\": {\"fields\": [\"Job title\"]}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 12,
+  "fields": {
+    "action_time": "2026-12-03T07:53:41.323Z",
+    "user": [
+      "admin@stayactive.local"
+    ],
+    "content_type": [
+      "departments",
+      "department"
+    ],
+    "object_id": "2",
+    "object_repr": "HR",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 13,
+  "fields": {
+    "action_time": "2026-12-03T07:54:16.253Z",
+    "user": [
+      "admin@stayactive.local"
+    ],
+    "content_type": [
+      "auth",
+      "group"
+    ],
+    "object_id": "3",
+    "object_repr": "HR",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 14,
+  "fields": {
+    "action_time": "2026-12-03T07:54:34.487Z",
+    "user": [
+      "admin@stayactive.local"
+    ],
+    "content_type": [
+      "accounts",
+      "appuser"
+    ],
+    "object_id": "5",
+    "object_repr": "HR@stayactive.local",
+    "action_flag": 2,
+    "change_message": "[{\"changed\": {\"fields\": [\"Groups\"]}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 15,
+  "fields": {
+    "action_time": "2026-12-03T07:54:50.356Z",
+    "user": [
+      "admin@stayactive.local"
+    ],
+    "content_type": [
+      "accounts",
+      "profile"
+    ],
+    "object_id": "5",
+    "object_repr": "Profile: HR@stayactive.local",
+    "action_flag": 2,
+    "change_message": "[{\"changed\": {\"fields\": [\"Department\"]}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 16,
+  "fields": {
+    "action_time": "2026-12-03T08:36:44.188Z",
+    "user": [
+      "admin@stayactive.local"
+    ],
+    "content_type": [
+      "activities",
+      "activitycategory"
+    ],
+    "object_id": "4",
+    "object_repr": "Special Badge (10 pts/min)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+}
+]
