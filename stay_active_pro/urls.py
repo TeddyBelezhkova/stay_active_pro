@@ -17,7 +17,9 @@ Including another URLconf
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
-from django.urls import path, include
+from django.urls import path, include, re_path
+from django.views.static import serve
+from django.shortcuts import render
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -28,6 +30,7 @@ urlpatterns = [
     path('gamification/', include('gamification.urls')),
     path('social/', include('social.urls')),
     path('api/', include('common.api_urls')),
+    re_path(r'^media/(?P<path>.*)$', serve, {'document_root': settings.MEDIA_ROOT}),
 ]
 
 if settings.DEBUG:
@@ -35,3 +38,7 @@ if settings.DEBUG:
 
 handler403 = 'common.views.custom_403_view'
 handler404 = 'common.views.custom_404_view'
+
+def custom_500_view(request):
+    return render(request, '500.html', status=500)
+handler500 = 'stay_active_pro.urls.custom_500_view'
