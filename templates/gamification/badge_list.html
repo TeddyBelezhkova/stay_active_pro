@@ -48,12 +48,12 @@
                         <img src="{{ badge.image.url }}"
                              alt="{{ badge.name }}"
                              class="badge-emblem-img">
-                    {% else %}
+                    {% elif badge.image_static_path %}
                         <img src="{% static badge.image_static_path %}"
                              alt="{{ badge.name }}"
-                             class="badge-emblem-img"
-                             onerror="this.style.display='none'; this.nextElementSibling.classList.remove('d-none');">
-                        <span class="badge rounded-pill {% if badge.pk in earned_badge_ids %}bg-success{% else %}bg-secondary{% endif %} p-3 d-none">
+                             class="badge-emblem-img">
+                    {% else %}
+                        <span class="badge rounded-pill {% if badge.pk in earned_badge_ids %}bg-success{% else %}bg-secondary{% endif %} p-3">
                             <i class="bi bi-{{ badge.icon_name }} fs-2"></i>
                         </span>
                     {% endif %}

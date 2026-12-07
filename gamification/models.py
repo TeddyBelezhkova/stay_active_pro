@@ -1,11 +1,11 @@
 from django.conf import settings
+from django.contrib.staticfiles.finders import find
 from django.core.exceptions import ValidationError
 from django.core.validators import MinLengthValidator, MinValueValidator
 from django.db import models
+from django.db.models import Sum
 from django.utils.text import slugify
 from common.models import TimeStampedModel
-from django.db.models import Sum
-
 
 
 class Challenge(TimeStampedModel):
@@ -85,6 +85,7 @@ class Challenge(TimeStampedModel):
     def __str__(self):
         return self.title
 
+
 class Badge(TimeStampedModel):
     BADGE_TYPE_CHOICES = [
         ("POINTS", "Points Milestone"),
@@ -125,9 +126,14 @@ class Badge(TimeStampedModel):
 
     @property
     def image_static_path(self):
-        # Uses icon_name if set to a custom slug (not default 'award'), otherwise slugifies badge name
         filename = self.icon_name if self.icon_name and self.icon_name != "award" else slugify(self.name)
-        return f"images/badges/{filename}.png"
+        candidate = f"images/badges/{filename}.png"
+        if find(candidate):
+            return candidate
+        slug_candidate = f"images/badges/{slugify(self.name)}.png"
+        if find(slug_candidate):
+            return slug_candidate
+        return None
 
     def __str__(self):
         if self.badge_type == "SPECIAL":
